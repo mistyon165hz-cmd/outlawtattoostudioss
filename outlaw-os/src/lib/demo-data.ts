@@ -114,12 +114,185 @@ export const demoCampaigns: Campaign[] = [
 ];
 
 export const demoSiteContent: SiteContent[] = [
-  { id: 'sc1', section: 'homepage', content: { hero: 'Ink Without Rules', tagline: 'Temecula\'s destination for custom tattoos and professional body piercing.' }, updated_at: daysAgo(7) },
-  { id: 'sc2', section: 'artists', content: { count: 6, featured: ['Brandon', 'Erick', 'Charlie'] }, updated_at: daysAgo(14) },
-  { id: 'sc3', section: 'piercing', content: { piercer: 'Devyn', phone: '(951) 605-3523' }, updated_at: daysAgo(30) },
-  { id: 'sc4', section: 'services', content: { tattoo: true, piercing: true, consultations: true }, updated_at: daysAgo(60) },
-  { id: 'sc5', section: 'faq', content: { items: 12 }, updated_at: daysAgo(45) },
-  { id: 'sc6', section: 'events', content: { upcoming: 1 }, updated_at: daysAgo(3) },
+  {
+    id: 'sc0',
+    section: 'branding',
+    content: {
+      logoUrl: 'images/Outlawtattoo-PR.png',
+      faviconUrl: 'images/Outlawtattoo-PR.png',
+      siteName: 'OUTLAW TATTOO STUDIOS',
+      tagline: 'Ink Without Rules',
+      colors: {
+        bg: '#080808',
+        bgElevated: '#0e0e0e',
+        bgCard: '#131313',
+        accent: '#e63946',
+        accentBright: '#ff4d5a',
+        text: '#f2f2f2',
+        muted: '#9a9a9a',
+      },
+      fonts: { display: 'Pirata One', heading: 'Bebas Neue', body: 'Inter' },
+    },
+    updated_at: daysAgo(1),
+  },
+  {
+    id: 'sc1',
+    section: 'homepage',
+    content: {
+      announce: {
+        enabled: true,
+        text: 'Friday the 13th Flash Specials — Tattoos starting at $31!',
+        linkText: 'See all deals',
+        linkHref: 'specials.html',
+      },
+      hero: {
+        title: "Temecula's",
+        highlight: 'Top Artists',
+        body: 'Custom tattoos, professional piercing, and bold artwork built to last — in a studio where creativity has no rules.',
+        tags: ['Traditional', 'Blackwork', 'Fine Line', 'Realism', 'Cover-Ups'],
+        ctaPrimaryLabel: 'Book Consultation',
+        ctaPrimaryHref: '#contact',
+        ctaSecondaryLabel: 'Meet Our Artists',
+        ctaSecondaryHref: 'artist.html',
+        backgroundImage: '',
+      },
+      stats: [
+        { value: '8', label: 'Pro Artists' },
+        { value: '16+', label: 'Years Experience' },
+        { value: '7', label: 'Days a Week' },
+        { value: '100%', label: 'Custom Work' },
+      ],
+      servicesSection: {
+        eyebrow: 'What We Do',
+        title: 'Studio Services',
+        subtitle: 'From your first tattoo to your tenth piercing — every piece gets the same level of care and craft.',
+      },
+      services: [
+        { icon: 'fa-pen-nib', title: 'Custom Tattoos', body: 'Original designs tailored to your vision, placement, and style. Every piece is one of a kind.', linkLabel: 'Book a consult →', linkHref: '#contact' },
+        { icon: 'fa-gem', title: 'Body Piercing', body: 'Professional piercing with implant-grade jewelry, sterile technique, and expert aftercare guidance.', linkLabel: 'View piercing →', linkHref: 'bpiercing.html' },
+        { icon: 'fa-fire', title: 'Cover-Ups & Reworks', body: "Transform old ink into something you'll be proud to wear. Strategic design for lasting results.", linkLabel: 'Find an artist →', linkHref: 'artist.html' },
+      ],
+      portfolioImages: [
+        'images/brandon0.jpeg', 'images/brandon1.jpeg', 'images/erick1.jpeg', 'images/charlie1.jpeg',
+        'images/danie1.jpeg', 'images/brook1.jpeg', 'images/joss1.jpeg', 'images/bella1.jpeg',
+      ],
+      artistsSection: {
+        eyebrow: 'The Team',
+        title: 'Meet Our Artists',
+        subtitle: 'Eight talented artists, each with their own style and specialty. Click any artist to view their portfolio.',
+        ctaLabel: 'View All 8 Artists',
+        ctaHref: 'artist.html',
+      },
+      hoursSection: {
+        eyebrow: 'Visit Us',
+        title: 'Hours & Location',
+        subtitle: 'Walk-ins welcome when artists are available. Jefferson Ave in the heart of Temecula.',
+      },
+      hours: [
+        { day: 'Monday & Tuesday', time: 'By Appointment' },
+        { day: 'Wednesday', time: '12pm – 9pm' },
+        { day: 'Thursday', time: '12pm – 9pm' },
+        { day: 'Friday', time: '12pm – 11pm' },
+        { day: 'Saturday', time: '12pm – 11pm' },
+        { day: 'Sunday', time: '12pm – 9pm' },
+      ],
+      contact: {
+        address: '27470 Jefferson Ave Ste. 4, Temecula, CA 92590',
+        phone: '(951) 587-9713',
+        email: 'outlawtattootemecula@gmail.com',
+        instagram: '@outlawtattootemecula',
+        instagramUrl: 'https://www.instagram.com/outlawtattootemecula/',
+        facebookUrl: 'https://www.facebook.com/outlawtattootemecula',
+        mapQuery: '27470 Jefferson Ave Ste 4 Temecula CA 92590',
+        formIntro: "Tell us about your idea and we'll match you with the right artist. Reference photos welcome — upload them below.",
+      },
+      instagramCta: {
+        title: 'Follow Our Work',
+        body: 'See fresh tattoos, flash drops, and shop events on Instagram.',
+        handle: '@outlawtattootemecula',
+        url: 'https://www.instagram.com/outlawtattootemecula/',
+      },
+      footerBlurb: "Temecula's destination for custom tattoos and professional body piercing. Ink without rules.",
+    },
+    updated_at: daysAgo(7),
+  },
+  {
+    id: 'sc2',
+    section: 'artists',
+    content: {
+      intro: 'Meet our custom tattoo artists.',
+      featured: ['Brandon', 'Erick', 'Charlie', 'Brooklyn', 'Danie', 'Joss'],
+    },
+    updated_at: daysAgo(14),
+  },
+  {
+    id: 'sc3',
+    section: 'piercing',
+    content: {
+      piercer: 'Devyn',
+      phone: '(951) 605-3523',
+      intro: 'Professional body piercing with implant-grade jewelry.',
+      aftercare: 'Clean twice daily with sterile saline. Do not twist jewelry.',
+    },
+    updated_at: daysAgo(30),
+  },
+  {
+    id: 'sc4',
+    section: 'services',
+    content: {
+      tattoo_hourly: 150,
+      tattoo_minimum: 80,
+      piercing_note: 'All prices include basic titanium jewelry.',
+      services: [
+        { name: 'Custom Tattoo', price: 'From $150/hr' },
+        { name: 'Flash Tattoo', price: 'From $80' },
+        { name: 'Consultation', price: 'Free' },
+        { name: 'Ear Lobe Piercing', price: '$80' },
+        { name: 'Helix / Flat', price: '$60' },
+        { name: 'Septum', price: '$70' },
+      ],
+    },
+    updated_at: daysAgo(60),
+  },
+  {
+    id: 'sc5',
+    section: 'faq',
+    content: {
+      items: [
+        { q: 'Do I need an appointment?', a: 'Walk-ins are welcome based on availability. Appointments are recommended for larger pieces.' },
+        { q: 'What is the deposit policy?', a: 'Deposits are required to hold your appointment and apply toward your final session total.' },
+        { q: 'Are you age-restricted?', a: 'Minors need a parent/guardian present with valid ID and birth certificate. No exceptions.' },
+        { q: 'What jewelry do you use?', a: 'We use implant-grade titanium and high-quality gold/steel options for piercings.' },
+      ],
+    },
+    updated_at: daysAgo(45),
+  },
+  {
+    id: 'sc6',
+    section: 'events',
+    content: {
+      posts: [
+        { title: 'Flash Friday', date: '2026-04-18', body: 'Limited flash sheets all day. Walk-ins welcome.' },
+      ],
+    },
+    updated_at: daysAgo(3),
+  },
+  {
+    id: 'sc7',
+    section: 'gallery',
+    content: {
+      images: [
+        { label: 'Sleeve work — Brandon', url: '/images/brandon1.jpeg' },
+        { label: 'Fine line — Charlie', url: '/images/charlie1.jpeg' },
+        { label: 'Piercing — Devyn', url: '/images/dev1.jpeg' },
+      ],
+      flash: [
+        { title: 'Traditional Rose', price: 120 },
+        { title: 'Script Flash', price: 90 },
+      ],
+    },
+    updated_at: daysAgo(5),
+  },
 ];
 
 export const demoVacations: VacationRequest[] = [
@@ -191,22 +364,3 @@ export const demoAnalytics: AnalyticsSnapshot = {
   averageTicket: 218,
   websiteVisits: 8420,
 };
-
-export function getCustomerLifetimeSpend(customerId: string): number {
-  return demoServiceRecords
-    .filter((r) => r.customer_id === customerId)
-    .reduce((sum, r) => sum + r.price, 0)
-    + demoTransactions
-      .filter((t) => t.customer_id === customerId && t.kind === 'payment')
-      .reduce((sum, t) => sum + t.amount, 0);
-}
-
-export function getStaffName(id?: string): string {
-  if (!id) return 'Unassigned';
-  return demoStaff.find((s) => s.id === id)?.name ?? 'Unknown';
-}
-
-export function getCustomerName(id?: string): string {
-  if (!id) return 'Walk-in';
-  return demoCustomers.find((c) => c.id === id)?.name ?? 'Unknown';
-}

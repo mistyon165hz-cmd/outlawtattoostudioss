@@ -14,10 +14,12 @@ import { MarketingPage } from './pages/MarketingPage';
 import { ContentPage } from './pages/ContentPage';
 import { AnalyticsPage } from './pages/AnalyticsPage';
 
+const routerBasename = import.meta.env.PROD ? '/portal' : '/';
+
 export default function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={routerBasename}>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route element={<ProtectedRoute />}>

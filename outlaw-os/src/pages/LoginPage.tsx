@@ -50,14 +50,14 @@ export function LoginPage() {
           </Button>
         </form>
 
-        {isDemoMode && (
-          <div className="mt-6 border-t border-edge pt-6 text-center">
-            <p className="mb-3 text-xs text-muted">No Supabase credentials detected</p>
-            <Button variant="secondary" className="w-full" onClick={signInDemo}>
-              Enter Demo Mode
-            </Button>
-          </div>
-        )}
+        <div className="mt-6 border-t border-edge pt-6 text-center">
+          <p className="mb-3 text-xs text-muted">
+            {isDemoMode ? 'No Supabase credentials detected' : 'Preview the portal without signing in'}
+          </p>
+          <Button variant="secondary" className="w-full" onClick={signInDemo}>
+            Enter Demo Mode
+          </Button>
+        </div>
 
         {user && !isFounder && (
           <p className="mt-4 text-center text-sm text-blood-bright">Access denied — founder role required.</p>

@@ -200,5 +200,10 @@ drop policy if exists read_own_profile on public.profiles;
 create policy read_own_profile on public.profiles
   for select to authenticated using (id = auth.uid());
 
+-- Public website can read CMS content (anon + authenticated). Writes stay founder-only.
+drop policy if exists public_read_site_content on public.site_content;
+create policy public_read_site_content on public.site_content
+  for select to anon, authenticated using (true);
+
 -- ── Promote yourself to founder after signing up ───────────────
 -- update public.profiles set role = 'founder' where id = 'YOUR-AUTH-USER-UUID';

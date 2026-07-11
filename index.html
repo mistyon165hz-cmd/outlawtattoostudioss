@@ -13,6 +13,8 @@
 <link rel="icon" href="images/Outlawtattoo-PR.png" type="image/png">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="js/cms-config.js"></script>
+<script src="js/cms.js" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -43,18 +45,18 @@
 </head>
 <body>
 
-<div class="announce-bar">
-  <span>Friday the 13th Flash Specials — Tattoos starting at $31!</span>
-  <a href="specials.html">See all deals</a>
+<div class="announce-bar" data-cms="announce-bar">
+  <span data-cms="announce-text">Friday the 13th Flash Specials — Tattoos starting at $31!</span>
+  <a href="specials.html" data-cms="announce-link">See all deals</a>
   <button class="announce-close" aria-label="Dismiss announcement">&times;</button>
 </div>
 
 <header>
   <a href="index.html" class="logo">
-    <img src="images/Outlawtattoo-PR.png" class="site-logo" alt="Outlaw Tattoo Studios">
+    <img src="images/Outlawtattoo-PR.png" class="site-logo" data-cms="logo" alt="Outlaw Tattoo Studios">
     <div class="logo-text">
-      <h1>OUTLAW TATTOO STUDIOS</h1>
-      <p>Ink Without Rules</p>
+      <h1 data-cms="site-name">OUTLAW TATTOO STUDIOS</h1>
+      <p data-cms="tagline">Ink Without Rules</p>
     </div>
   </a>
   <button class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
@@ -74,11 +76,11 @@
 
 <!-- HERO -->
 <section class="hero-home">
-  <div class="hero-home-bg" aria-hidden="true"></div>
+  <div class="hero-home-bg" data-cms="hero-bg" aria-hidden="true"></div>
   <div class="hero-home-content reveal">
-    <h2>Temecula's <span>Top Artists</span></h2>
-    <p>Custom tattoos, professional piercing, and bold artwork built to last — in a studio where creativity has no rules.</p>
-    <div class="hero-tags">
+    <h2 data-cms="hero-title">Temecula's <span>Top Artists</span></h2>
+    <p data-cms="hero-body">Custom tattoos, professional piercing, and bold artwork built to last — in a studio where creativity has no rules.</p>
+    <div class="hero-tags" data-cms="hero-tags">
       <span class="hero-tag">Traditional</span>
       <span class="hero-tag">Blackwork</span>
       <span class="hero-tag">Fine Line</span>
@@ -86,8 +88,8 @@
       <span class="hero-tag">Cover-Ups</span>
     </div>
     <div class="hero-actions">
-      <a href="#contact" class="btn btn-primary">Book Consultation</a>
-      <a href="artist.html" class="btn btn-outline">Meet Our Artists</a>
+      <a href="#contact" class="btn btn-primary" data-cms="hero-cta-primary">Book Consultation</a>
+      <a href="artist.html" class="btn btn-outline" data-cms="hero-cta-secondary">Meet Our Artists</a>
     </div>
   </div>
   <div class="hero-scroll-hint" aria-hidden="true">
@@ -98,7 +100,7 @@
 
 <!-- STATS -->
 <section class="stats-bar">
-  <div class="container stats-grid reveal-stagger">
+  <div class="container stats-grid reveal-stagger" data-cms="stats-grid">
     <div class="stat-item reveal"><strong>8</strong><span>Pro Artists</span></div>
     <div class="stat-item reveal"><strong>16+</strong><span>Years Experience</span></div>
     <div class="stat-item reveal"><strong>7</strong><span>Days a Week</span></div>
@@ -110,11 +112,11 @@
 <section class="section">
   <div class="container">
     <div class="section-header reveal">
-      <p class="eyebrow">What We Do</p>
-      <h2>Studio Services</h2>
-      <p>From your first tattoo to your tenth piercing — every piece gets the same level of care and craft.</p>
+      <p class="eyebrow" data-cms="services-eyebrow">What We Do</p>
+      <h2 data-cms="services-title">Studio Services</h2>
+      <p data-cms="services-subtitle">From your first tattoo to your tenth piercing — every piece gets the same level of care and craft.</p>
     </div>
-    <div class="services-grid reveal-stagger">
+    <div class="services-grid reveal-stagger" data-cms="services-grid">
       <div class="service-card reveal">
         <i class="fas fa-pen-nib"></i>
         <h3>Custom Tattoos</h3>
@@ -139,7 +141,7 @@
 
 <!-- PORTFOLIO STRIP -->
 <section class="portfolio-strip" aria-label="Portfolio preview">
-  <div class="portfolio-marquee">
+  <div class="portfolio-marquee" data-cms="portfolio-marquee">
     <img src="images/brandon0.jpeg" alt="Tattoo work" loading="lazy">
     <img src="images/brandon1.jpeg" alt="Tattoo work" loading="lazy">
     <img src="images/erick1.jpeg" alt="Tattoo work" loading="lazy">
@@ -163,9 +165,9 @@
 <section class="section">
   <div class="container">
     <div class="section-header reveal">
-      <p class="eyebrow">The Team</p>
-      <h2>Meet Our Artists</h2>
-      <p>Eight talented artists, each with their own style and specialty. Click any artist to view their portfolio.</p>
+      <p class="eyebrow" data-cms="artists-eyebrow">The Team</p>
+      <h2 data-cms="artists-title">Meet Our Artists</h2>
+      <p data-cms="artists-subtitle">Eight talented artists, each with their own style and specialty. Click any artist to view their portfolio.</p>
     </div>
     <div class="artist-grid reveal-stagger">
       <a href="artisthtml/brandon.html" class="artist-card reveal">
@@ -206,7 +208,7 @@
       </a>
     </div>
     <div style="text-align:center; margin-top:40px;" class="reveal">
-      <a href="artist.html" class="btn btn-outline">View All 8 Artists</a>
+      <a href="artist.html" class="btn btn-outline" data-cms="artists-cta">View All 8 Artists</a>
     </div>
   </div>
 </section>
@@ -215,28 +217,30 @@
 <section id="hours" class="section" style="background:var(--bg-elevated);">
   <div class="container">
     <div class="section-header reveal">
-      <p class="eyebrow">Visit Us</p>
-      <h2>Hours &amp; Location</h2>
-      <p>Walk-ins welcome when artists are available. Jefferson Ave in the heart of Temecula.</p>
+      <p class="eyebrow" data-cms="hours-eyebrow">Visit Us</p>
+      <h2 data-cms="hours-title">Hours &amp; Location</h2>
+      <p data-cms="hours-subtitle">Walk-ins welcome when artists are available. Jefferson Ave in the heart of Temecula.</p>
     </div>
     <div class="visit-grid reveal">
       <div class="hours-card">
         <h3>Studio Hours</h3>
-        <div class="hours-row"><span>Monday &amp; Tuesday</span><span>By Appointment</span></div>
-        <div class="hours-row"><span>Wednesday</span><span>12pm – 9pm</span></div>
-        <div class="hours-row"><span>Thursday</span><span>12pm – 9pm</span></div>
-        <div class="hours-row"><span>Friday</span><span>12pm – 11pm</span></div>
-        <div class="hours-row"><span>Saturday</span><span>12pm – 11pm</span></div>
-        <div class="hours-row"><span>Sunday</span><span>12pm – 9pm</span></div>
+        <div data-cms="hours-rows">
+          <div class="hours-row"><span>Monday &amp; Tuesday</span><span>By Appointment</span></div>
+          <div class="hours-row"><span>Wednesday</span><span>12pm – 9pm</span></div>
+          <div class="hours-row"><span>Thursday</span><span>12pm – 9pm</span></div>
+          <div class="hours-row"><span>Friday</span><span>12pm – 11pm</span></div>
+          <div class="hours-row"><span>Saturday</span><span>12pm – 11pm</span></div>
+          <div class="hours-row"><span>Sunday</span><span>12pm – 9pm</span></div>
+        </div>
         <div class="location-info">
-          <p><i class="fas fa-map-marker-alt"></i> 27470 Jefferson Ave Ste. 4, Temecula, CA 92590</p>
-          <p><i class="fas fa-phone"></i> (951) 587-9713</p>
-          <p><i class="fas fa-envelope"></i> outlawtattootemecula@gmail.com</p>
+          <p data-cms="contact-address-icon"><i class="fas fa-map-marker-alt"></i> 27470 Jefferson Ave Ste. 4, Temecula, CA 92590</p>
+          <p data-cms="contact-phone-icon"><i class="fas fa-phone"></i> (951) 587-9713</p>
+          <p data-cms="contact-email-icon"><i class="fas fa-envelope"></i> outlawtattootemecula@gmail.com</p>
         </div>
       </div>
       <div>
         <div class="map-embed">
-          <iframe src="https://maps.google.com/maps?q=27470+Jefferson+Ave+Ste+4+Temecula+CA+92590&output=embed" allowfullscreen loading="lazy" title="Outlaw Tattoo Studios location on Google Maps"></iframe>
+          <iframe data-cms="map" src="https://maps.google.com/maps?q=27470+Jefferson+Ave+Ste+4+Temecula+CA+92590&output=embed" allowfullscreen loading="lazy" title="Outlaw Tattoo Studios location on Google Maps"></iframe>
         </div>
       </div>
     </div>
@@ -249,18 +253,18 @@
     <div class="contact-info reveal">
       <p class="eyebrow">Get Inked</p>
       <h2>Book A Consultation</h2>
-      <p>Tell us about your idea and we'll match you with the right artist. Reference photos welcome — upload them below.</p>
+      <p data-cms="form-intro">Tell us about your idea and we'll match you with the right artist. Reference photos welcome — upload them below.</p>
       <div class="contact-detail">
         <i class="fas fa-phone"></i>
-        <div><strong>Call the Shop</strong><a href="tel:+19515879713">(951) 587-9713</a></div>
+        <div><strong>Call the Shop</strong><a href="tel:+19515879713" data-cms="contact-phone">(951) 587-9713</a></div>
       </div>
       <div class="contact-detail">
         <i class="fas fa-envelope"></i>
-        <div><strong>Email</strong><a href="mailto:outlawtattootemecula@gmail.com">outlawtattootemecula@gmail.com</a></div>
+        <div><strong>Email</strong><a href="mailto:outlawtattootemecula@gmail.com" data-cms="contact-email">outlawtattootemecula@gmail.com</a></div>
       </div>
       <div class="contact-detail">
         <i class="fab fa-instagram"></i>
-        <div><strong>Instagram</strong><a href="https://www.instagram.com/outlawtattootemecula/" target="_blank" rel="noopener">@outlawtattootemecula</a></div>
+        <div><strong>Instagram</strong><a href="https://www.instagram.com/outlawtattootemecula/" target="_blank" rel="noopener" data-cms="contact-ig">@outlawtattootemecula</a></div>
       </div>
     </div>
     <form action="https://formspree.io/f/YOUR_ID" method="POST" enctype="multipart/form-data" class="tattoo-form reveal">
@@ -302,20 +306,20 @@
 <!-- INSTAGRAM CTA -->
 <section class="instagram-cta reveal">
   <i class="fab fa-instagram"></i>
-  <h2>Follow Our Work</h2>
-  <p>See fresh tattoos, flash drops, and shop events on Instagram.</p>
-  <a href="https://www.instagram.com/outlawtattootemecula/" target="_blank" rel="noopener" class="btn btn-primary">@outlawtattootemecula</a>
+  <h2 data-cms="ig-cta-title">Follow Our Work</h2>
+  <p data-cms="ig-cta-body">See fresh tattoos, flash drops, and shop events on Instagram.</p>
+  <a href="https://www.instagram.com/outlawtattootemecula/" target="_blank" rel="noopener" class="btn btn-primary" data-cms="ig-cta-btn">@outlawtattootemecula</a>
 </section>
 
 <!-- FOOTER -->
 <footer class="site-footer">
   <div class="footer-grid">
     <div class="footer-brand">
-      <h3>Outlaw Tattoo Studios</h3>
-      <p>Temecula's destination for custom tattoos and professional body piercing. Ink without rules.</p>
+      <h3 data-cms="footer-name">Outlaw Tattoo Studios</h3>
+      <p data-cms="footer-blurb">Temecula's destination for custom tattoos and professional body piercing. Ink without rules.</p>
       <div class="footer-socials">
-        <a href="https://www.instagram.com/outlawtattootemecula/" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-        <a href="https://www.facebook.com/outlawtattootemecula" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook"></i></a>
+        <a href="https://www.instagram.com/outlawtattootemecula/" target="_blank" rel="noopener" aria-label="Instagram" data-cms="footer-ig"><i class="fab fa-instagram"></i></a>
+        <a href="https://www.facebook.com/outlawtattootemecula" target="_blank" rel="noopener" aria-label="Facebook" data-cms="footer-fb"><i class="fab fa-facebook"></i></a>
       </div>
     </div>
     <div class="footer-col">
@@ -329,10 +333,10 @@
     </div>
     <div class="footer-col">
       <h4>Contact</h4>
-      <p>27470 Jefferson Ave Ste. 4</p>
-      <p>Temecula, CA 92590</p>
-      <a href="tel:+19515879713">(951) 587-9713</a>
-      <a href="mailto:outlawtattootemecula@gmail.com">outlawtattootemecula@gmail.com</a>
+      <p data-cms="footer-address-1">27470 Jefferson Ave Ste. 4</p>
+      <p data-cms="footer-address-2">Temecula, CA 92590</p>
+      <a href="tel:+19515879713" data-cms="footer-phone">(951) 587-9713</a>
+      <a href="mailto:outlawtattootemecula@gmail.com" data-cms="footer-email">outlawtattootemecula@gmail.com</a>
     </div>
   </div>
   <div class="footer-bottom">

@@ -21,7 +21,7 @@ const nav = [
   { to: '/inventory', label: 'Inventory', icon: Package },
   { to: '/finance', label: 'Finance', icon: DollarSign },
   { to: '/marketing', label: 'Marketing', icon: Megaphone },
-  { to: '/content', label: 'Content', icon: PenSquare },
+  { to: '/content', label: 'Site Content', icon: PenSquare },
   { to: '/analytics', label: 'Analytics', icon: BarChart3 },
 ];
 

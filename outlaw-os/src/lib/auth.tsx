@@ -20,11 +20,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isFounder, setIsFounder] = useState(false);
 
   useEffect(() => {
+    // Honor demo session even when Supabase env vars exist (client preview / offline).
+    if (localStorage.getItem(DEMO_KEY)) {
+      setUser({ id: 'demo-founder', email: 'founder@outlawtattoo.com', name: 'Founder' });
+      setIsFounder(true);
+      setLoading(false);
+      return;
+    }
+
     if (isDemoMode) {
-      if (localStorage.getItem(DEMO_KEY)) {
-        setUser({ id: 'demo-founder', email: 'founder@outlawtattoo.com', name: 'Founder' });
-        setIsFounder(true);
-      }
       setLoading(false);
       return;
     }
@@ -43,7 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data: sub } = supabase!.auth.onAuthStateChange(async (_event, session) => {
       if (session?.user) {
         await loadProfile(session.user.id, session.user.email ?? '');
-      } else {
+      } else if (!localStorage.getItem(DEMO_KEY)) {
         setUser(null);
         setIsFounder(false);
       }
@@ -53,8 +57,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = async (email: string, password: string): Promise<string | null> => {
     if (isDemoMode) return 'Supabase is not configured. Use demo mode or add credentials to .env.';
-    const { error } = await supabase!.auth.signInWithPassword({ email, password });
-    return error ? error.message : null;
+    try {
+      const { error } = await supabase!.auth.signInWithPassword({ email, password });
+      if (error) {
+        if (/failed to fetch|networkerror|fetch/i.test(error.message)) {
+          return 'Cannot reach Supabase. Check VITE_SUPABASE_URL and that your project is online.';
+        }
+        return error.message;
+      }
+      return null;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Unknown error';
+      if (/failed to fetch|networkerror|fetch/i.test(msg)) {
+        return 'Cannot reach Supabase. Check VITE_SUPABASE_URL and that your project is online.';
+      }
+      return msg;
+    }
   };
 
   const signInDemo = () => {

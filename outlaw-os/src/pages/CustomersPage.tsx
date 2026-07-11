@@ -1,18 +1,23 @@
-import { ChevronRight, Mail, Phone } from 'lucide-react';
+import { ChevronRight, Mail, Phone, Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
+import { Input, Textarea } from '../components/ui/Input';
+import { Modal } from '../components/ui/Modal';
 import { LoadingGrid, PageHeader, SearchInput } from '../components/ui/PageHeader';
 import { api } from '../lib/api';
-import { getCustomerLifetimeSpend } from '../lib/demo-data';
 import { usd } from '../lib/format';
 import { useAsync } from '../lib/hooks';
+import { getCustomerLifetimeSpend } from '../lib/names';
 
 export function CustomersPage() {
   const [query, setQuery] = useState('');
-  const { data: customers, loading } = useAsync(() => api.customers());
+  const { data: customers, loading, reload } = useAsync(() => api.customers());
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState({ name: '', email: '', phone: '', birthday: '', internal_notes: '' });
+  const [saving, setSaving] = useState(false);
 
   const filtered = useMemo(() => {
     if (!customers) return [];
@@ -22,21 +27,41 @@ export function CustomersPage() {
     );
   }, [customers, query]);
 
+  const save = async () => {
+    if (!form.name.trim()) return;
+    setSaving(true);
+    await api.createCustomer({
+      name: form.name.trim(),
+      email: form.email || undefined,
+      phone: form.phone || undefined,
+      birthday: form.birthday || undefined,
+      internal_notes: form.internal_notes,
+    });
+    setSaving(false);
+    setOpen(false);
+    setForm({ name: '', email: '', phone: '', birthday: '', internal_notes: '' });
+    reload();
+  };
+
   if (loading) return <LoadingGrid count={4} />;
 
   return (
     <div>
-      <PageHeader title="Customer CRM" subtitle="Profiles, history, waivers, messages, and lifetime value." action={<Button>Add Customer</Button>} />
+      <PageHeader
+        title="Customer CRM"
+        subtitle="Profiles, history, waivers, messages, loyalty, and lifetime value."
+        action={<Button onClick={() => setOpen(true)}><Plus size={16} /> Add Customer</Button>}
+      />
       <div className="mb-6">
         <SearchInput value={query} onChange={setQuery} placeholder="Search by name, email, or phone…" />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 stagger">
+      <div className="stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {filtered.map((c) => (
           <Link key={c.id} to={`/customers/${c.id}`}>
-            <Card className="group h-full transition-all hover:border-edge-accent hover:-translate-y-0.5">
+            <Card className="group h-full transition-all hover:-translate-y-0.5 hover:border-edge-accent">
               <div className="flex items-start justify-between">
                 <div>
-                  <h3 className="font-head text-xl tracking-wide text-white uppercase group-hover:text-blood-bright transition-colors">{c.name}</h3>
+                  <h3 className="font-head text-xl uppercase tracking-wide text-white transition-colors group-hover:text-blood-bright">{c.name}</h3>
                   <div className="mt-2 space-y-1 text-xs text-muted">
                     {c.email && <p className="flex items-center gap-1.5"><Mail size={12} />{c.email}</p>}
                     {c.phone && <p className="flex items-center gap-1.5"><Phone size={12} />{c.phone}</p>}
@@ -52,6 +77,20 @@ export function CustomersPage() {
           </Link>
         ))}
       </div>
+
+      <Modal open={open} onClose={() => setOpen(false)} title="Add Customer">
+        <div className="space-y-4">
+          <Input label="Full Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+          <Input label="Email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+          <Input label="Phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+          <Input label="Birthday" type="date" value={form.birthday} onChange={(e) => setForm({ ...form, birthday: e.target.value })} />
+          <Textarea label="Internal Notes" value={form.internal_notes} onChange={(e) => setForm({ ...form, internal_notes: e.target.value })} />
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button onClick={save} disabled={saving || !form.name.trim()}>{saving ? 'Saving…' : 'Create'}</Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }
