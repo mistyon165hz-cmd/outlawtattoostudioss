@@ -9,5 +9,15 @@ export default defineConfig(({ mode }) => ({
     outDir: '../public/portal',
     emptyOutDir: true,
   },
-  server: { port: 5180 },
+  server: {
+    port: 5180,
+    proxy: {
+      // Portal login creation uses the production serverless API locally
+      '/api': {
+        target: 'https://outlawtattoostudios.vercel.app',
+        changeOrigin: true,
+        secure: true,
+      },
+    },
+  },
 }));

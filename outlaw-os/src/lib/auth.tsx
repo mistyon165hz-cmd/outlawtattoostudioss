@@ -1,29 +1,219 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { supabase, isDemoMode } from './supabase';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { resetDashboardEntrance } from '../components/DashboardEntrance';
+import { firstAllowedPath, portalBrandTitle, resolveAccess } from './access';
+import { loadAccountProfile, saveAccountProfile } from './account';
+import {
+  emptyPermissions,
+  normalizePermissions,
+  normalizePortalRoles,
+  type PermissionMap,
+  type PortalModuleKey,
+  type PortalUserRole,
+} from './permissions';
+import { supabase, isDemoMode, usingDemoData } from './supabase';
+
+interface AuthUser {
+  id: string;
+  email: string;
+  name: string;
+  roleLabel: string;
+  avatarUrl: string;
+  title: string;
+  phone: string;
+}
 
 interface AuthState {
   loading: boolean;
-  user: { id: string; email: string; name: string } | null;
+  user: AuthUser | null;
   isFounder: boolean;
+  hasPortalAccess: boolean;
+  roles: PortalUserRole[];
+  primaryRole: PortalUserRole;
+  permissions: PermissionMap;
+  portalTitle: string;
+  canView: (module: PortalModuleKey) => boolean;
+  canEdit: (module: PortalModuleKey) => boolean;
+  homePath: string;
   signIn: (email: string, password: string) => Promise<string | null>;
   signInDemo: () => void;
   signOut: () => Promise<void>;
+  refreshProfile: () => Promise<void>;
+  sendPasswordReset: (email?: string) => Promise<string | null>;
+  updatePassword: (password: string) => Promise<string | null>;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
 
 const DEMO_KEY = 'outlaw-os-demo-session';
 
+function clearDemoSession() {
+  try {
+    localStorage.removeItem(DEMO_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+function buildUser(id: string, email: string, fullName?: string, roleLabel?: string): AuthUser {
+  const account = loadAccountProfile(email);
+  return {
+    id,
+    email: account.email || email,
+    name: account.name || fullName || email.split('@')[0] || 'User',
+    roleLabel: roleLabel || account.roleLabel || 'Team',
+    avatarUrl: account.avatarUrl,
+    title: account.title,
+    phone: account.phone,
+  };
+}
+
+function passwordRedirectUrl() {
+  if (typeof window === 'undefined') return undefined;
+  const base = window.location.origin;
+  const path = import.meta.env.PROD ? '/portal/account' : '/account';
+  return `${base}${path}`;
+}
+
+async function loadPortalAccess(userId: string, email: string, profileRole?: string | null) {
+  if (!supabase) {
+    return {
+      linked: true,
+      access: resolveAccess({
+        roles: ['founder'],
+        permissions: emptyPermissions(true),
+        profileIsFounder: true,
+      }),
+    };
+  }
+
+  const { data: byAuth } = await supabase
+    .from('portal_users')
+    .select('id, name, role, roles, permissions, is_active, email')
+    .eq('auth_user_id', userId)
+    .maybeSingle();
+
+  let row = byAuth;
+  if (!row && email) {
+    const { data: byEmail } = await supabase
+      .from('portal_users')
+      .select('id, name, role, roles, permissions, is_active, email')
+      .eq('email', email.toLowerCase())
+      .maybeSingle();
+    row = byEmail;
+    if (byEmail?.id) {
+      await supabase.from('portal_users').update({ auth_user_id: userId }).eq('id', byEmail.id);
+    }
+  }
+
+  if (row && row.is_active !== false) {
+    return {
+      linked: true,
+      access: resolveAccess({
+        roles: normalizePortalRoles(row.roles?.length ? row.roles : row.role),
+        permissions: normalizePermissions(row.permissions as PermissionMap),
+        profileIsFounder: profileRole === 'founder',
+      }),
+      displayName: row.name as string | undefined,
+    };
+  }
+
+  if (profileRole === 'founder') {
+    return {
+      linked: true,
+      access: resolveAccess({
+        roles: ['founder'],
+        permissions: emptyPermissions(true),
+        profileIsFounder: true,
+      }),
+    };
+  }
+
+  return {
+    linked: false,
+    access: resolveAccess({
+      roles: ['client'],
+      permissions: emptyPermissions(false),
+      profileIsFounder: false,
+    }),
+  };
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<AuthState['user']>(null);
-  const [isFounder, setIsFounder] = useState(false);
+  const [roles, setRoles] = useState<PortalUserRole[]>(['client']);
+  const [permissions, setPermissions] = useState<PermissionMap>(emptyPermissions(false));
+  const [profileIsFounder, setProfileIsFounder] = useState(false);
+  const [linked, setLinked] = useState(false);
+
+  const access = useMemo(
+    () =>
+      resolveAccess({
+        roles,
+        permissions,
+        profileIsFounder,
+      }),
+    [roles, permissions, profileIsFounder],
+  );
+
+  const applyAccess = useCallback(
+    (nextUser: AuthUser, next: ReturnType<typeof resolveAccess>, isLinked: boolean) => {
+      setUser({
+        ...nextUser,
+        roleLabel: nextUser.roleLabel || portalBrandTitle(next.roles).replace(/ Portal$/i, ''),
+      });
+      setRoles(next.roles);
+      setPermissions(next.permissions);
+      setProfileIsFounder(next.isFounder);
+      setLinked(isLinked);
+    },
+    [],
+  );
+
+  const refreshProfile = useCallback(async () => {
+    if (localStorage.getItem(DEMO_KEY) || isDemoMode || usingDemoData()) {
+      const email = user?.email || 'founder@outlawtattoo.com';
+      const next = resolveAccess({
+        roles: ['founder'],
+        permissions: emptyPermissions(true),
+        profileIsFounder: true,
+      });
+      applyAccess(buildUser(user?.id || 'demo-founder', email, undefined, 'Founder'), next, true);
+      return;
+    }
+    if (!user?.id || !supabase) return;
+    const { data } = await supabase.from('profiles').select('full_name, role').eq('id', user.id).single();
+    const loaded = await loadPortalAccess(user.id, user.email, data?.role);
+    applyAccess(
+      buildUser(
+        user.id,
+        user.email,
+        loaded.displayName || data?.full_name || undefined,
+        portalBrandTitle(loaded.access.roles).replace(/ Portal$/i, ''),
+      ),
+      loaded.access,
+      loaded.linked,
+    );
+    try {
+      const account = loadAccountProfile(user.email);
+      await supabase.from('profiles').update({ full_name: account.name }).eq('id', user.id);
+    } catch {
+      /* optional */
+    }
+  }, [applyAccess, user?.email, user?.id]);
 
   useEffect(() => {
-    // Honor demo session even when Supabase env vars exist (client preview / offline).
     if (localStorage.getItem(DEMO_KEY)) {
-      setUser({ id: 'demo-founder', email: 'founder@outlawtattoo.com', name: 'Founder' });
-      setIsFounder(true);
+      const account = loadAccountProfile('founder@outlawtattoo.com');
+      if (!localStorage.getItem('outlaw-os-account-profile-v1')) {
+        saveAccountProfile(account);
+      }
+      const next = resolveAccess({
+        roles: ['founder'],
+        permissions: emptyPermissions(true),
+        profileIsFounder: true,
+      });
+      applyAccess(buildUser('demo-founder', 'founder@outlawtattoo.com', undefined, 'Founder'), next, true);
       setLoading(false);
       return;
     }
@@ -34,9 +224,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     const loadProfile = async (id: string, email: string) => {
+      clearDemoSession();
       const { data } = await supabase!.from('profiles').select('full_name, role').eq('id', id).single();
-      setUser({ id, email, name: data?.full_name || email });
-      setIsFounder(data?.role === 'founder');
+      const account = loadAccountProfile(email);
+      if (!account.name || account.name === 'Brandon Fuller') {
+        if (data?.full_name) {
+          saveAccountProfile({ ...account, name: data.full_name, email });
+        }
+      }
+      const loaded = await loadPortalAccess(id, email, data?.role);
+      const brand = portalBrandTitle(loaded.access.roles).replace(/ Portal$/i, '');
+      applyAccess(
+        buildUser(id, email, loaded.displayName || data?.full_name || undefined, brand),
+        loaded.access,
+        loaded.linked,
+      );
     };
 
     supabase!.auth.getSession().then(async ({ data: { session } }) => {
@@ -49,14 +251,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await loadProfile(session.user.id, session.user.email ?? '');
       } else if (!localStorage.getItem(DEMO_KEY)) {
         setUser(null);
-        setIsFounder(false);
+        setRoles(['client']);
+        setPermissions(emptyPermissions(false));
+        setProfileIsFounder(false);
+        setLinked(false);
       }
     });
-    return () => sub.subscription.unsubscribe();
-  }, []);
+
+    const onAccount = () => {
+      setUser((u) => (u ? buildUser(u.id, u.email, undefined, u.roleLabel) : u));
+    };
+    window.addEventListener('outlaw-account-updated', onAccount);
+
+    return () => {
+      sub.subscription.unsubscribe();
+      window.removeEventListener('outlaw-account-updated', onAccount);
+    };
+  }, [applyAccess]);
 
   const signIn = async (email: string, password: string): Promise<string | null> => {
     if (isDemoMode) return 'Supabase is not configured. Use demo mode or add credentials to .env.';
+    clearDemoSession();
     try {
       const { error } = await supabase!.auth.signInWithPassword({ email, password });
       if (error) {
@@ -65,6 +280,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         return error.message;
       }
+      resetDashboardEntrance();
       return null;
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Unknown error';
@@ -76,23 +292,81 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signInDemo = () => {
+    resetDashboardEntrance();
     localStorage.setItem(DEMO_KEY, '1');
-    setUser({ id: 'demo-founder', email: 'founder@outlawtattoo.com', name: 'Founder' });
-    setIsFounder(true);
+    const account = loadAccountProfile('founder@outlawtattoo.com');
+    if (!localStorage.getItem('outlaw-os-account-profile-v1')) {
+      saveAccountProfile(account);
+    }
+    const next = resolveAccess({
+      roles: ['founder'],
+      permissions: emptyPermissions(true),
+      profileIsFounder: true,
+    });
+    applyAccess(buildUser('demo-founder', 'founder@outlawtattoo.com', undefined, 'Founder'), next, true);
   };
 
   const signOut = async () => {
-    if (isDemoMode) {
-      localStorage.removeItem(DEMO_KEY);
-    } else {
-      await supabase!.auth.signOut();
+    resetDashboardEntrance();
+    if (isDemoMode || localStorage.getItem(DEMO_KEY)) {
+      clearDemoSession();
+    } else if (supabase) {
+      await supabase.auth.signOut();
     }
     setUser(null);
-    setIsFounder(false);
+    setRoles(['client']);
+    setPermissions(emptyPermissions(false));
+    setProfileIsFounder(false);
+    setLinked(false);
   };
 
+  const sendPasswordReset = async (email?: string): Promise<string | null> => {
+    if (isDemoMode || localStorage.getItem(DEMO_KEY)) {
+      return 'Password reset requires a real login (not Demo Mode).';
+    }
+    if (!supabase) return 'Supabase is not configured.';
+    const target = (email || user?.email || '').trim();
+    if (!target) return 'Enter an email address first.';
+    const { error } = await supabase.auth.resetPasswordForEmail(target, {
+      redirectTo: passwordRedirectUrl(),
+    });
+    return error ? error.message : null;
+  };
+
+  const updatePassword = async (password: string): Promise<string | null> => {
+    if (isDemoMode || localStorage.getItem(DEMO_KEY)) {
+      return 'Password changes require a real login (not Demo Mode).';
+    }
+    if (!supabase) return 'Supabase is not configured.';
+    if (password.length < 8) return 'Password must be at least 8 characters.';
+    const { error } = await supabase.auth.updateUser({ password });
+    return error ? error.message : null;
+  };
+
+  const hasPortalAccess = Boolean(user) && linked;
+
   return (
-    <AuthContext.Provider value={{ loading, user, isFounder, signIn, signInDemo, signOut }}>
+    <AuthContext.Provider
+      value={{
+        loading,
+        user,
+        isFounder: access.isFounder,
+        hasPortalAccess,
+        roles: access.roles,
+        primaryRole: access.primaryRole,
+        permissions: access.permissions,
+        portalTitle: portalBrandTitle(access.roles),
+        canView: access.canView,
+        canEdit: access.canEdit,
+        homePath: firstAllowedPath(access.canView),
+        signIn,
+        signInDemo,
+        signOut,
+        refreshProfile,
+        sendPasswordReset,
+        updatePassword,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

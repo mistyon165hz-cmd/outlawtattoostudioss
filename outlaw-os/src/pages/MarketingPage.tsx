@@ -7,6 +7,7 @@ import { Input, Select, Textarea } from '../components/ui/Input';
 import { Modal } from '../components/ui/Modal';
 import { LoadingGrid, PageHeader } from '../components/ui/PageHeader';
 import { api } from '../lib/api';
+import { useAuth } from '../lib/auth';
 import { useAsync } from '../lib/hooks';
 import type { Campaign, CampaignKind } from '../lib/types';
 
@@ -22,6 +23,8 @@ const kindLabels: Record<string, string> = {
 };
 
 export function MarketingPage() {
+  const { canEdit } = useAuth();
+  const editable = canEdit('marketing');
   const { data: campaigns, loading, reload } = useAsync(() => api.campaigns());
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Campaign | null>(null);
@@ -73,7 +76,7 @@ export function MarketingPage() {
       <PageHeader
         title="Marketing"
         subtitle="Email campaigns, promotions, referrals, loyalty, and review requests."
-        action={<Button onClick={openCreate}><Megaphone size={16} /> New Campaign</Button>}
+        action={editable ? <Button onClick={openCreate}><Megaphone size={16} /> New Campaign</Button> : undefined}
       />
 
       <div className="stagger mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -94,7 +97,7 @@ export function MarketingPage() {
       </div>
 
       <Card padding="lg">
-        <CardHeader title="Campaigns" action={<Button size="sm" onClick={openCreate}><Plus size={14} /> New</Button>} />
+        <CardHeader title="Campaigns" action={editable ? <Button size="sm" onClick={openCreate}><Plus size={14} /> New</Button> : undefined} />
         <div className="space-y-3">
           {campaigns?.map((c) => (
             <div key={c.id} className="flex flex-col gap-3 rounded-xl border border-edge p-4 transition-all hover:border-edge-accent sm:flex-row sm:items-center sm:justify-between">
@@ -106,10 +109,12 @@ export function MarketingPage() {
                 <p className="mt-1 text-xs text-dim">{kindLabels[c.kind] ?? c.kind}</p>
                 {c.subject && <p className="mt-1 text-sm text-muted">{c.subject}</p>}
               </div>
-              <div className="flex gap-2">
-                <Button size="sm" variant="secondary" onClick={() => openEdit(c)}>Manage</Button>
-                <Button size="sm" variant="ghost" onClick={async () => { if (confirm('Delete campaign?')) { await api.deleteCampaign(c.id); reload(); } }}><Trash2 size={14} /></Button>
-              </div>
+              {editable && (
+                <div className="flex gap-2">
+                  <Button size="sm" variant="secondary" onClick={() => openEdit(c)}>Manage</Button>
+                  <Button size="sm" variant="ghost" onClick={async () => { if (confirm('Delete campaign?')) { await api.deleteCampaign(c.id); reload(); } }}><Trash2 size={14} /></Button>
+                </div>
+              )}
             </div>
           ))}
         </div>

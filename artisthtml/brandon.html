@@ -7,6 +7,8 @@
 <meta name="description" content="Book Brandon Fuller at Outlaw Tattoo Studios — 16+ years experience in black & gray realism, cover-ups, custom color work, and large custom concepts.">
 <link rel="icon" href="../images/Outlawtattoo-PR.png" type="image/png">
 <link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="../js/cms-config.js"></script>
+<script src="../js/cms.js" defer></script>
 </head>
 <body>
 
@@ -29,14 +31,14 @@
     <a href="../specials.html">Specials</a>
     <a href="../faq.html">FAQ</a>
     <a href="../about.html">About</a>
-    <a href="../index.html#contact" class="nav-cta">Book Now</a>
+    <a href="/portal/" class="nav-cta">Book Now</a>
   </nav>
 </header>
 
 <section class="artist-hero">
   <div class="artist-hero-content">
-    <h2>Brandon Fuller</h2>
-    <p>Owner &bull; Tattoo Artist</p>
+    <h2 data-cms="artist-name">Brandon Fuller</h2>
+    <p data-cms="artist-role">Owner &bull; Tattoo Artist</p>
     <div class="hero-socials">
       <a href="https://www.instagram.com/bfullertattoo" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
       <a href="https://www.facebook.com/brandon.fuller.775823" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook"></i></a>
@@ -49,21 +51,23 @@
   <div class="container">
     <div class="profile-card reveal">
       <div class="profile-top">
-        <img src="../images/Brandon.png" class="profile-img" alt="Brandon Fuller">
+        <img src="../images/Brandon.png" class="profile-img" data-cms="artist-image" alt="Brandon Fuller">
         <div class="profile-info">
-          <h2>Brandon Fuller</h2>
-          <p class="role">Owner &bull; Tattoo Artist</p>
-          <p class="experience">16+ Years Experience &bull; (951) 412-8517</p>
+          <h2 data-cms="artist-name">Brandon Fuller</h2>
+          <p class="role" data-cms="artist-role">Owner &bull; Tattoo Artist</p>
+          <p class="experience" data-cms="artist-phone">16+ Years Experience &bull; (951) 412-8517</p>
           <div class="profile-socials">
             <a href="https://www.instagram.com/bfullertattoo" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
             <a href="https://www.facebook.com/brandon.fuller.775823" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook"></i></a>
             <a href="https://www.tiktok.com/@bfullertattoo" target="_blank" rel="noopener" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
           </div>
-          <a href="../index.html#contact" class="book-btn"><i class="fas fa-calendar"></i> Book Appointment</a>
+          <a href="/portal/" class="book-btn"><i class="fas fa-calendar"></i> Book Appointment</a>
         </div>
       </div>
+      <div data-cms="artist-bio">
       <p class="bio">Brandon has been tattooing professionally for more than 16 years, starting young, learning through a dedicated apprenticeship, and going on to build and lead respected shops of his own. His path blends years of hands-on experience, shop ownership, and a love for creating tattoos that feel custom, bold, and built to last.</p>
       <p class="bio">He is known for being a well-rounded artist with a strong eye for black and gray realism, cover-ups, lettering, custom color work, comic-inspired designs, horror pieces, and larger concepts that need thoughtful planning.</p>
+      </div>
       <div class="specialty-band">
         <span>Black & Gray Realism</span>
         <span>Cover-Up Design</span>
@@ -90,7 +94,7 @@
 
 <section class="gallery-section">
   <h2>Portfolio</h2>
-  <div class="gallery-grid reveal-stagger">
+  <div class="gallery-grid reveal-stagger" data-cms="artist-portfolio">
     <div class="reveal" data-lightbox="../images/brandon0.jpeg"><img src="../images/brandon0.jpeg" alt="Brandon Fuller tattoo 1" loading="lazy"></div>
     <div class="reveal" data-lightbox="../images/brandon1.jpeg"><img src="../images/brandon1.jpeg" alt="Brandon Fuller tattoo 2" loading="lazy"></div>
     <div class="reveal" data-lightbox="../images/brandon2.png"><img src="../images/brandon2.png" alt="Brandon Fuller tattoo 3" loading="lazy"></div>

@@ -9,6 +9,7 @@ import { Input, Select, Textarea } from '../components/ui/Input';
 import { Modal } from '../components/ui/Modal';
 import { LoadingGrid, PageHeader, Tabs } from '../components/ui/PageHeader';
 import { api } from '../lib/api';
+import { useAuth } from '../lib/auth';
 import { usd } from '../lib/format';
 import { useAsync } from '../lib/hooks';
 import { getCustomerName, getStaffName } from '../lib/names';
@@ -117,6 +118,8 @@ const emptyForm = {
 };
 
 export function AppointmentsPage() {
+  const { canEdit } = useAuth();
+  const editable = canEdit('appointments');
   const [view, setView] = useState('day');
   const { data: appointments, loading, reload } = useAsync(() => api.appointments());
   const { data: customers } = useAsync(() => api.customers());
@@ -196,6 +199,7 @@ export function AppointmentsPage() {
   };
 
   const onDragEnd = async (event: DragEndEvent) => {
+    if (!editable) return;
     const { active, over } = event;
     if (!over) return;
     const [date, hourStr] = String(over.id).split('-');
@@ -218,9 +222,11 @@ export function AppointmentsPage() {
         title="Appointments"
         subtitle="Book, reschedule, assign artists, manage waitlist and walk-ins."
         action={
-          <Button onClick={openCreate}>
-            <Plus size={16} /> New Appointment
-          </Button>
+          editable ? (
+            <Button onClick={openCreate}>
+              <Plus size={16} /> New Appointment
+            </Button>
+          ) : undefined
         }
       />
 
@@ -305,7 +311,7 @@ export function AppointmentsPage() {
             <option value="piercing">Piercing</option>
             <option value="consultation">Consultation</option>
           </Select>
-          <Select label="Customer" value={form.customer_id} onChange={(e) => setForm({ ...form, customer_id: e.target.value })}>
+          <Select label="Client" value={form.customer_id} onChange={(e) => setForm({ ...form, customer_id: e.target.value })}>
             <option value="">Walk-in / Unassigned</option>
             {customers?.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
@@ -331,12 +337,12 @@ export function AppointmentsPage() {
           </div>
         </div>
         <div className="mt-6 flex flex-wrap justify-between gap-2">
-          {editing ? (
+          {editing && editable ? (
             <Button variant="danger" onClick={remove}><Trash2 size={16} /> Delete</Button>
           ) : <span />}
           <div className="flex gap-2">
-            <Button variant="secondary" onClick={() => setModalOpen(false)}>Cancel</Button>
-            <Button onClick={save} disabled={saving || !form.service}>{saving ? 'Saving…' : 'Save'}</Button>
+            <Button variant="secondary" onClick={() => setModalOpen(false)}>{editable ? 'Cancel' : 'Close'}</Button>
+            {editable && <Button onClick={save} disabled={saving || !form.service}>{saving ? 'Saving…' : 'Save'}</Button>}
           </div>
         </div>
       </Modal>

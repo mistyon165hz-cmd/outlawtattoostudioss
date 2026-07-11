@@ -3,7 +3,38 @@ export type AppointmentKind = 'tattoo' | 'piercing' | 'consultation';
 export type AppointmentStatus = 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'walk_in' | 'waitlist' | 'no_show';
 export type TransactionKind = 'payment' | 'deposit' | 'refund' | 'gift_card' | 'expense' | 'payroll';
 export type CampaignKind = 'email' | 'announcement' | 'promotion' | 'referral' | 'birthday' | 'flash_event' | 'loyalty' | 'review_request';
-export type Department = 'tattoo' | 'piercing';
+export type Department = 'tattoo' | 'piercing' | 'retail';
+
+export type { PortalModuleKey, PortalUserRole, PermissionMap, PortalRoleDef } from './permissions';
+
+export interface PortalUser {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  /** Primary role slug (kept in sync with roles priority). */
+  role: import('./permissions').PortalUserRole;
+  /** All assigned role slugs. */
+  roles: import('./permissions').PortalUserRole[];
+  color: string;
+  is_active: boolean;
+  permissions: import('./permissions').PermissionMap;
+  staff_id?: string;
+  customer_id?: string;
+  auth_user_id?: string;
+  notes: string;
+  created_at: string;
+}
+
+export interface StockAdjustment {
+  id: string;
+  item_id: string;
+  item_name: string;
+  delta: number;
+  stock_after: number;
+  reason: string;
+  created_at: string;
+}
 
 export interface Staff {
   id: string;
@@ -15,6 +46,7 @@ export interface Staff {
   is_active: boolean;
   availability: Record<string, unknown>;
   permissions: Record<string, unknown>;
+  color?: string;
   created_at: string;
 }
 
@@ -27,6 +59,8 @@ export interface Customer {
   loyalty_points: number;
   internal_notes: string;
   created_at: string;
+  /** True when a portal user with the Client role is linked to this profile. */
+  has_portal_login?: boolean;
 }
 
 export interface Appointment {
@@ -167,6 +201,48 @@ export interface DashboardMetrics {
   staffOnline: number;
 }
 
+export interface LivePresence {
+  founder: { online: boolean; name: string; status?: string };
+  artists: { online: number; total: number; activeNames: string[] };
+  piercers: { online: number; total: number; activeNames: string[] };
+  clients: { inShop: number; online: number; total: number };
+  people: PresencePerson[];
+  updatedAt: string;
+}
+
+export type PresenceStatus = 'online' | 'away' | 'busy' | 'offline';
+
+export interface UserPresence {
+  user_id: string;
+  status: PresenceStatus;
+  status_message: string;
+  last_seen_at: string;
+  updated_at: string;
+}
+
+export interface PresencePerson {
+  portal_user_id: string;
+  auth_user_id?: string;
+  name: string;
+  email: string;
+  role: import('./permissions').PortalUserRole;
+  roles: import('./permissions').PortalUserRole[];
+  status: PresenceStatus;
+  status_message: string;
+  last_seen_at?: string;
+  is_online: boolean;
+}
+
+export interface ShopNotification {
+  id: string;
+  user_id?: string;
+  title: string;
+  body: string;
+  kind: string;
+  is_read: boolean;
+  created_at: string;
+}
+
 export interface RevenuePoint {
   label: string;
   revenue: number;
@@ -183,5 +259,10 @@ export interface AnalyticsSnapshot {
   repeatRate: number;
   cancellationRate: number;
   averageTicket: number;
-  websiteVisits: number;
+  /** Completed sessions this month (falls back to all-time if none). */
+  completedSessions: number;
+  /** Walk-ins this month (or all-time fallback). */
+  walkIns: number;
+  newCustomersMonth: number;
+  depositsHeld: number;
 }

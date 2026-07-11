@@ -76,7 +76,7 @@ export function CustomerDetailPage() {
   return (
     <div className="animate-rise">
       <Link to="/customers" className="mb-4 inline-flex items-center gap-2 text-sm text-muted hover:text-blood">
-        <ArrowLeft size={16} /> Back to customers
+        <ArrowLeft size={16} /> Back to clients
       </Link>
 
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -87,6 +87,7 @@ export function CustomerDetailPage() {
         <div className="flex flex-wrap gap-2">
           <Badge tone="info"><Sparkles size={12} className="mr-1 inline" />{customer.loyalty_points} loyalty pts</Badge>
           <Badge tone="success">{usd(getCustomerLifetimeSpend(customer.id))} lifetime</Badge>
+          {customer.has_portal_login && <Badge>Portal login</Badge>}
           <Button size="sm" variant="danger" onClick={removeCustomer}><Trash2 size={14} /></Button>
         </div>
       </div>

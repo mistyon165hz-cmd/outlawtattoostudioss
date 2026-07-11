@@ -5,8 +5,8 @@
   --color-elevated: #0e0e0e;
   --color-panel: #131313;
   --color-panel-hover: #1a1a1a;
-  --color-edge: rgba(255, 255, 255, 0.07);
-  --color-edge-accent: rgba(230, 57, 70, 0.35);
+  --color-edge: rgba(255, 255, 255, 0.1);
+  --color-edge-accent: rgba(230, 57, 70, 0.4);
   --color-blood: #e63946;
   --color-blood-bright: #ff4d5a;
   --color-blood-dark: #8b0000;
@@ -40,7 +40,8 @@ body {
   background: rgba(19, 19, 19, 0.72);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 @utility card-gradient {
@@ -53,6 +54,128 @@ body {
 
 @utility text-glow {
   text-shadow: 0 0 22px rgba(230, 57, 70, 0.55);
+}
+
+@utility text-glow-subtle {
+  text-shadow:
+    0 0 8px rgba(230, 57, 70, 0.35),
+    0 0 18px rgba(139, 0, 0, 0.25);
+}
+
+@utility premium-border {
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+
+/* Outer app frame — clean double-edge with corner accents */
+.portal-shell {
+  min-height: 100dvh;
+  padding: 10px;
+  box-sizing: border-box;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(230, 57, 70, 0.09), transparent 55%),
+    linear-gradient(180deg, #0a0a0a 0%, #050505 100%);
+}
+
+@media (min-width: 1024px) {
+  .portal-shell {
+    padding: 14px;
+  }
+}
+
+.portal-frame {
+  position: relative;
+  display: flex;
+  min-height: calc(100dvh - 20px);
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #080808;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.9),
+    0 0 0 2px rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.045),
+    0 28px 70px rgba(0, 0, 0, 0.6);
+}
+
+@media (min-width: 1024px) {
+  .portal-frame {
+    min-height: calc(100dvh - 28px);
+  }
+}
+
+.portal-frame::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 0 40px rgba(230, 57, 70, 0.03);
+  z-index: 60;
+}
+
+.portal-frame-corner {
+  pointer-events: none;
+  position: absolute;
+  z-index: 61;
+  width: 24px;
+  height: 24px;
+  border-color: rgba(230, 57, 70, 0.65);
+  border-style: solid;
+}
+
+.portal-frame-corner--tl {
+  top: 11px;
+  left: 11px;
+  border-width: 2px 0 0 2px;
+  border-top-left-radius: 3px;
+}
+
+.portal-frame-corner--tr {
+  top: 11px;
+  right: 11px;
+  border-width: 2px 2px 0 0;
+  border-top-right-radius: 3px;
+}
+
+.portal-frame-corner--bl {
+  bottom: 11px;
+  left: 11px;
+  border-width: 0 0 2px 2px;
+  border-bottom-left-radius: 3px;
+}
+
+.portal-frame-corner--br {
+  bottom: 11px;
+  right: 11px;
+  border-width: 0 2px 2px 0;
+  border-bottom-right-radius: 3px;
+}
+
+.portal-login-frame {
+  position: relative;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.85),
+    0 0 0 2px rgba(255, 255, 255, 0.04),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.045),
+    0 28px 70px rgba(0, 0, 0, 0.55);
+}
+
+.portal-login-frame::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  z-index: 1;
 }
 
 /* ── Animations ── */
@@ -76,9 +199,29 @@ body {
   to { background-position: -200% 0; }
 }
 
+@keyframes dashExit {
+  to {
+    opacity: 0;
+    transform: scale(1.02);
+    filter: blur(8px);
+  }
+}
+
+@keyframes dashNoiseShift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-2%, 1%, 0); }
+}
+
 .animate-rise { animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .animate-fade { animation: fadeIn 0.3s ease both; }
 .animate-pulse-glow { animation: pulseGlow 3s ease-in-out infinite; }
+.animate-dash-exit { animation: dashExit 0.42s cubic-bezier(0.4, 0, 1, 1) forwards; }
+
+.dash-noise {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  animation: dashNoiseShift 8s linear infinite alternate;
+}
 
 .stagger > * { animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .stagger > *:nth-child(1) { animation-delay: 0.02s; }

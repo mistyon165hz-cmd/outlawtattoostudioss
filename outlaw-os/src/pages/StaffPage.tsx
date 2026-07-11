@@ -7,16 +7,19 @@ import { Input, Select } from '../components/ui/Input';
 import { Modal } from '../components/ui/Modal';
 import { LoadingGrid, PageHeader, Tabs } from '../components/ui/PageHeader';
 import { api } from '../lib/api';
+import { useAuth } from '../lib/auth';
 import { useAsync } from '../lib/hooks';
 import type { Staff, StaffRole } from '../lib/types';
 
 export function StaffPage() {
+  const { canEdit } = useAuth();
+  const editable = canEdit('staff');
   const [tab, setTab] = useState('team');
   const { data: staff, loading, reload } = useAsync(() => api.staff());
   const { data: vacations, reload: reloadVacations } = useAsync(() => api.vacations());
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Staff | null>(null);
-  const [form, setForm] = useState({ name: '', role: 'artist' as StaffRole, email: '', phone: '', commission_pct: 50, is_active: true });
+  const [form, setForm] = useState({ name: '', role: 'artist' as StaffRole, email: '', phone: '', is_active: true });
 
   if (loading || !staff) return <LoadingGrid count={4} />;
 
@@ -25,7 +28,7 @@ export function StaffPage() {
 
   const openCreate = (role: StaffRole = 'artist') => {
     setEditing(null);
-    setForm({ name: '', role, email: '', phone: '', commission_pct: role === 'piercer' ? 45 : 50, is_active: true });
+    setForm({ name: '', role, email: '', phone: '', is_active: true });
     setOpen(true);
   };
 
@@ -36,7 +39,6 @@ export function StaffPage() {
       role: s.role,
       email: s.email ?? '',
       phone: s.phone ?? '',
-      commission_pct: s.commission_pct,
       is_active: s.is_active,
     });
     setOpen(true);
@@ -49,7 +51,7 @@ export function StaffPage() {
       role: form.role,
       email: form.email || undefined,
       phone: form.phone || undefined,
-      commission_pct: Number(form.commission_pct) || 50,
+      commission_pct: editing?.commission_pct ?? 50,
       is_active: form.is_active,
     };
     if (editing) await api.updateStaff(editing.id, payload);
@@ -62,8 +64,8 @@ export function StaffPage() {
     <div>
       <PageHeader
         title="Staff Management"
-        subtitle="Artists, piercers, commissions, availability, and payroll."
-        action={<Button onClick={() => openCreate()}><Plus size={16} /> Add Staff</Button>}
+        subtitle="Artists, piercers, availability, and team roster."
+        action={editable ? <Button onClick={() => openCreate()}><Plus size={16} /> Add Staff</Button> : undefined}
       />
 
       <Tabs
@@ -74,7 +76,6 @@ export function StaffPage() {
           { id: 'artists', label: 'Artists' },
           { id: 'piercers', label: 'Piercers' },
           { id: 'vacation', label: 'Vacation' },
-          { id: 'payroll', label: 'Payroll' },
         ]}
       />
 
@@ -90,14 +91,16 @@ export function StaffPage() {
                 <UserCog size={20} className="text-dim" />
               </div>
               <div className="mt-4 space-y-1 text-xs text-muted">
-                <p>Commission: {s.commission_pct}%</p>
                 {s.email && <p>{s.email}</p>}
                 {s.phone && <p>{s.phone}</p>}
+                {!s.email && !s.phone && <p className="text-dim">No contact on file</p>}
               </div>
-              <div className="mt-4 flex gap-2">
-                <Button size="sm" variant="secondary" onClick={() => openEdit(s)}>Edit</Button>
-                <Button size="sm" variant="ghost" onClick={() => openEdit(s)}>Permissions</Button>
-              </div>
+              {editable && (
+                <div className="mt-4 flex gap-2">
+                  <Button size="sm" variant="secondary" onClick={() => openEdit(s)}>Edit</Button>
+                  <Button size="sm" variant="ghost" onClick={() => openEdit(s)}>Permissions</Button>
+                </div>
+              )}
             </Card>
           ))}
         </div>
@@ -105,13 +108,13 @@ export function StaffPage() {
 
       {tab === 'artists' && (
         <Card padding="lg">
-          <CardHeader title={`Artists (${artists.length})`} action={<Button size="sm" onClick={() => openCreate('artist')}>Add Artist</Button>} />
+          <CardHeader title={`Artists (${artists.length})`} action={editable ? <Button size="sm" onClick={() => openCreate('artist')}>Add Artist</Button> : undefined} />
           <div className="divide-y divide-edge">
             {artists.map((a) => (
               <div key={a.id} className="flex items-center justify-between py-3">
                 <button className="text-left" onClick={() => openEdit(a)}>
                   <p className="font-medium text-smoke">{a.name}</p>
-                  <p className="text-xs text-dim">{a.commission_pct}% commission</p>
+                  <p className="text-xs text-dim">{a.email ?? a.phone ?? 'Artist'}</p>
                 </button>
                 <Badge tone={a.is_active ? 'success' : 'default'}>{a.is_active ? 'Active' : 'Inactive'}</Badge>
               </div>
@@ -122,7 +125,7 @@ export function StaffPage() {
 
       {tab === 'piercers' && (
         <Card padding="lg">
-          <CardHeader title={`Piercers (${piercers.length})`} action={<Button size="sm" onClick={() => openCreate('piercer')}>Add Piercer</Button>} />
+          <CardHeader title={`Piercers (${piercers.length})`} action={editable ? <Button size="sm" onClick={() => openCreate('piercer')}>Add Piercer</Button> : undefined} />
           <div className="divide-y divide-edge">
             {piercers.map((p) => (
               <div key={p.id} className="flex items-center justify-between py-3">
@@ -164,34 +167,6 @@ export function StaffPage() {
         </Card>
       )}
 
-      {tab === 'payroll' && (
-        <Card padding="lg">
-          <CardHeader title="Payroll Reports" subtitle="Commission estimates from completed sessions" />
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-edge text-left text-[11px] uppercase tracking-wider text-muted">
-                  <th className="pb-3 pr-4">Staff</th>
-                  <th className="pb-3 pr-4">Role</th>
-                  <th className="pb-3 pr-4">Commission</th>
-                  <th className="pb-3">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {staff.filter((s) => s.is_active).map((s) => (
-                  <tr key={s.id} className="border-b border-edge/50">
-                    <td className="py-3 pr-4 text-smoke">{s.name}</td>
-                    <td className="py-3 pr-4 capitalize text-muted">{s.role}</td>
-                    <td className="py-3 pr-4 text-smoke">{s.commission_pct}%</td>
-                    <td className="py-3"><Badge tone="info">Ready</Badge></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      )}
-
       <Modal open={open} onClose={() => setOpen(false)} title={editing ? 'Edit Staff' : 'Add Staff'}>
         <div className="space-y-4">
           <Input label="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
@@ -202,7 +177,6 @@ export function StaffPage() {
           </Select>
           <Input label="Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
           <Input label="Phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-          <Input label="Commission %" type="number" value={form.commission_pct} onChange={(e) => setForm({ ...form, commission_pct: Number(e.target.value) })} />
           <Select label="Status" value={form.is_active ? 'active' : 'inactive'} onChange={(e) => setForm({ ...form, is_active: e.target.value === 'active' })}>
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>

@@ -7,15 +7,17 @@
 <meta name="description" content="Frequently asked questions about booking, walk-ins, deposits, aftercare, and policies at Outlaw Tattoo Studios in Temecula.">
 <link rel="icon" href="images/Outlawtattoo-PR.png" type="image/png">
 <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="js/cms-config.js"></script>
+<script src="js/cms.js" defer></script>
 </head>
 <body>
 
 <header>
   <a href="index.html" class="logo">
-    <img src="images/Outlawtattoo-PR.png" class="site-logo" alt="Outlaw Tattoo Studios">
+    <img src="images/Outlawtattoo-PR.png" class="site-logo" data-cms="logo" alt="Outlaw Tattoo Studios">
     <div class="logo-text">
-      <h1>OUTLAW TATTOO STUDIOS</h1>
-      <p>Ink Without Rules</p>
+      <h1 data-cms="site-name">OUTLAW TATTOO STUDIOS</h1>
+      <p data-cms="tagline">Ink Without Rules</p>
     </div>
   </a>
   <button class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
@@ -29,7 +31,7 @@
     <a href="specials.html">Specials</a>
     <a href="faq.html" class="active">FAQ</a>
     <a href="about.html">About</a>
-    <a href="index.html#contact" class="nav-cta">Book Now</a>
+    <a href="/portal/" class="nav-cta">Book Now</a>
   </nav>
 </header>
 
@@ -40,56 +42,56 @@
 
 <section class="section">
   <div class="container">
-    <div class="faq-list reveal-stagger">
+    <div class="faq-list reveal-stagger" data-cms="faq-list">
 
       <div class="faq-item reveal">
-        <div class="faq-question" role="button" tabindex="0" aria-expanded="false">Do I need to make an appointment?</div>
+        <button type="button" class="faq-question" aria-expanded="false">Do I need to make an appointment?</button>
         <div class="faq-answer">Although we do make appointments, walk-ins are always welcome when artists are available.</div>
       </div>
 
       <div class="faq-item reveal">
-        <div class="faq-question" role="button" tabindex="0" aria-expanded="false">Is a deposit required?</div>
+        <button type="button" class="faq-question" aria-expanded="false">Is a deposit required?</button>
         <div class="faq-answer">Yes, deposits are required for all appointments. Deposit requirements vary based on artist and procedure.</div>
       </div>
 
       <div class="faq-item reveal">
-        <div class="faq-question" role="button" tabindex="0" aria-expanded="false">Are children allowed?</div>
+        <button type="button" class="faq-question" aria-expanded="false">Are children allowed?</button>
         <div class="faq-answer">Children are always welcome. We do have a small play area; however, we ask that children are watched at all times and distractions are kept to a minimum.</div>
       </div>
 
       <div class="faq-item reveal">
-        <div class="faq-question" role="button" tabindex="0" aria-expanded="false">What forms of payment do you accept?</div>
+        <button type="button" class="faq-question" aria-expanded="false">What forms of payment do you accept?</button>
         <div class="faq-answer">We accept Visa, Mastercard, Discover, Apple Pay, and Google Pay.</div>
       </div>
 
       <div class="faq-item reveal">
-        <div class="faq-question" role="button" tabindex="0" aria-expanded="false">How do I book a consultation?</div>
-        <div class="faq-answer">You can fill out the booking form on our home page, call the shop at (951) 587-9713, or reach out to your preferred artist directly through their phone number or Instagram.</div>
+        <button type="button" class="faq-question" aria-expanded="false">How do I book a consultation?</button>
+        <div class="faq-answer">Fill out the Book a Consultation form on our home page — no account needed. Requests go straight to the studio portal. You can also call (951) 587-9713, message your artist on Instagram, or sign in at the portal if you already have a client account.</div>
       </div>
 
       <div class="faq-item reveal">
-        <div class="faq-question" role="button" tabindex="0" aria-expanded="false">Is there an age requirement?</div>
+        <button type="button" class="faq-question" aria-expanded="false">Is there an age requirement?</button>
         <div class="faq-answer">You must be at least 18 years old with a valid ID to get tattooed at Outlaw Tattoo Studios. We do not tattoo minors, even with parental consent.</div>
       </div>
 
       <div class="faq-item reveal">
-        <div class="faq-question" role="button" tabindex="0" aria-expanded="false">What should I bring to my appointment?</div>
+        <button type="button" class="faq-question" aria-expanded="false">What should I bring to my appointment?</button>
         <div class="faq-answer">Bring a valid ID, any reference photos you have, and make sure you've eaten and are well-hydrated. Wear comfortable clothing that gives easy access to the area being tattooed.</div>
       </div>
 
       <div class="faq-item reveal">
-        <div class="faq-question" role="button" tabindex="0" aria-expanded="false">How should I prepare for my tattoo?</div>
+        <button type="button" class="faq-question" aria-expanded="false">How should I prepare for my tattoo?</button>
         <div class="faq-answer">Avoid alcohol or blood thinners 24 hours before your appointment, get a good night's sleep, and don't arrive sunburned on the area you want tattooed.</div>
       </div>
 
       <div class="faq-item reveal">
-        <div class="faq-question" role="button" tabindex="0" aria-expanded="false">How do I take care of my new tattoo?</div>
+        <button type="button" class="faq-question" aria-expanded="false">How do I take care of my new tattoo?</button>
         <div class="faq-answer">Your artist will go over aftercare with you before you leave. In general, gently wash the area, keep it clean and lightly moisturized, and avoid soaking, scratching, or sun exposure while it heals.</div>
       </div>
 
       <div class="faq-item reveal">
-        <div class="faq-question" role="button" tabindex="0" aria-expanded="false">How much will my tattoo cost?</div>
-        <div class="faq-answer">Pricing depends on the artist, size, placement, and detail of the piece. The best way to get an estimate is to book a consultation and discuss your idea with your artist.</div>
+        <button type="button" class="faq-question" aria-expanded="false">How much will my tattoo cost?</button>
+        <div class="faq-answer">Every artist sets their own rates based on size, placement, and detail. Ask your artist directly or book a consultation for an estimate — we don’t publish studio-wide pricing.</div>
       </div>
 
     </div>
@@ -99,7 +101,7 @@
 <section class="cta-banner reveal">
   <h2>Still Have Questions?</h2>
   <p>Give us a call or send us a message — we're happy to help.</p>
-  <a href="index.html#contact" class="btn btn-outline">Contact Us</a>
+  <a href="/portal/" class="btn btn-outline">Contact Us</a>
 </section>
 
 <footer class="site-footer">

@@ -229,6 +229,7 @@
       setText('[data-cms="hours-title"]', h.hoursSection.title);
       setText('[data-cms="hours-subtitle"]', h.hoursSection.subtitle);
     }
+    setText('[data-cms="hours-card-title"]', h.hoursCardTitle);
     const hoursCard = $('[data-cms="hours-rows"]');
     if (hoursCard && Array.isArray(h.hours) && h.hours.length) {
       hoursCard.innerHTML = h.hours
@@ -242,6 +243,19 @@
           );
         })
         .join('');
+    }
+
+    // Contact section copy + form
+    if (h.contactSection) {
+      setText('[data-cms="contact-eyebrow"]', h.contactSection.eyebrow);
+      setText('[data-cms="contact-title"]', h.contactSection.title);
+      setText('[data-cms="contact-phone-label"]', h.contactSection.phoneLabel);
+      setText('[data-cms="contact-email-label"]', h.contactSection.emailLabel);
+      setText('[data-cms="contact-ig-label"]', h.contactSection.instagramLabel);
+      setText('[data-cms="form-submit"]', h.contactSection.submitLabel);
+      setText('[data-cms="portal-book-note"]', h.contactSection.portalNote);
+      setText('[data-cms="portal-book-cta"]', h.contactSection.portalCtaLabel);
+      setHref('[data-cms="portal-book-cta"]', h.contactSection.portalHref || '/portal/');
     }
 
     // Contact
@@ -292,6 +306,52 @@
       setHref('[data-cms="ig-cta-btn"]', h.instagramCta.url);
     }
     setText('[data-cms="footer-blurb"]', h.footerBlurb);
+    setText('[data-cms="footer-copyright"]', h.footerCopyright);
+
+    if (h.floatingPromo) {
+      var promo = $('[data-cms="floating-promo"]');
+      if (promo) {
+        if (h.floatingPromo.enabled === false) {
+          promo.style.display = 'none';
+        } else {
+          promo.style.display = '';
+          if (h.floatingPromo.href) promo.setAttribute('href', h.floatingPromo.href);
+          if (h.floatingPromo.label) promo.setAttribute('aria-label', h.floatingPromo.label);
+          var promoImg = $('[data-cms="floating-promo-img"]');
+          if (promoImg && h.floatingPromo.imageUrl) {
+            promoImg.setAttribute('src', h.floatingPromo.imageUrl);
+            promoImg.setAttribute('alt', h.floatingPromo.label || 'Promo');
+          }
+        }
+      }
+    }
+
+    if (Array.isArray(h.sectionOrder) && h.sectionOrder.length) {
+      applyHomeSectionOrder(h.sectionOrder);
+    }
+  }
+
+  function applyHomeSectionOrder(order) {
+    var nodes = {};
+    document.querySelectorAll('[data-home-section]').forEach(function (el) {
+      var id = el.getAttribute('data-home-section');
+      if (id) nodes[id] = el;
+    });
+    var ordered = [];
+    order.forEach(function (id) {
+      if (nodes[id]) ordered.push(nodes[id]);
+    });
+    if (!ordered.length) return;
+    var parent = ordered[0].parentNode;
+    if (!parent) return;
+    var first = parent.querySelector('[data-home-section]');
+    if (!first) return;
+    var marker = document.createComment('cms-section-order');
+    parent.insertBefore(marker, first);
+    ordered.forEach(function (el) {
+      parent.insertBefore(el, marker);
+    });
+    parent.removeChild(marker);
   }
 
   function escapeHtml(s) {
@@ -322,10 +382,363 @@
       });
       applyBranding(map.branding);
       applyHomepage(map.homepage);
+      applyNavigation(map.navigation);
+      applyAbout(map.about);
+      applySpecials(map.specials);
+      applyFaq(map.faq);
+      applySeo(map.seo);
+      applyPiercing(map.piercing);
+      applyArtists(map.artists);
+      applyEvents(map.events);
+      applyGallery(map.gallery);
       document.documentElement.classList.add('cms-loaded');
     } catch (err) {
       console.warn('[Outlaw CMS] Could not load site content', err);
     }
+  }
+
+  function artistCardHtml(a) {
+    return (
+      '<a href="' +
+      escapeAttr(a.href || 'index.html#contact') +
+      '" class="artist-card reveal" data-artist-name="' +
+      escapeAttr(a.name || '') +
+      '">' +
+      '<div class="artist-card-img"><img src="' +
+      escapeAttr(a.image || '') +
+      '" alt="' +
+      escapeAttr(a.name || '') +
+      '" loading="lazy"></div>' +
+      '<div class="artist-card-body">' +
+      '<h3>' +
+      escapeHtml(a.name || '') +
+      '</h3>' +
+      '<p class="role">' +
+      escapeHtml(a.role || 'Tattoo Artist') +
+      '</p>' +
+      '<p class="artist-live-status is-offline"><span class="artist-live-dot" aria-hidden="true"></span><span class="artist-live-label">Checking…</span></p>' +
+      (a.phone ? '<p class="phone">' + escapeHtml(a.phone) + '</p>' : '') +
+      '<span class="artist-card-arrow"><i class="fas fa-arrow-right"></i></span>' +
+      '</div></a>'
+    );
+  }
+
+  function artistAssetUrl(url) {
+    if (!url) return '';
+    if (/^https?:\/\//i.test(url) || url.startsWith('/') || url.startsWith('../')) return url;
+    if (url.startsWith('images/')) return '../' + url;
+    return url;
+  }
+
+  function applyArtistProfilePage(roster) {
+    if (!Array.isArray(roster) || !roster.length) return;
+    var path = String(location.pathname || '').toLowerCase();
+    var artist = roster.find(function (r) {
+      var href = String(r.href || '').toLowerCase();
+      var file = href.split('/').pop() || '';
+      return file && path.indexOf(file) !== -1;
+    });
+    if (!artist) return;
+
+    setText('[data-cms="artist-name"]', artist.name);
+    $all('[data-cms="artist-name"]').forEach(function (el) {
+      el.textContent = artist.name || el.textContent;
+    });
+    setText('[data-cms="artist-role"]', artist.role);
+    $all('[data-cms="artist-role"]').forEach(function (el) {
+      el.textContent = artist.role || el.textContent;
+    });
+    if (artist.phone) {
+      $all('[data-cms="artist-phone"]').forEach(function (el) {
+        var text = (el.textContent || '').trim();
+        if (!text || /^[\d\s().+-]+$/.test(text)) {
+          el.textContent = artist.phone;
+          return;
+        }
+        // Keep prefixes like "16+ Years Experience • " and swap the phone portion
+        if (/\(?\d{3}\)?[\s.-]*\d{3}[\s.-]*\d{4}/.test(text)) {
+          el.textContent = text.replace(/\(?\d{3}\)?[\s.-]*\d{3}[\s.-]*\d{4}/, artist.phone);
+        } else {
+          el.textContent = artist.phone;
+        }
+      });
+    }
+    var profileImg = $('[data-cms="artist-image"]');
+    if (profileImg && artist.image) {
+      profileImg.setAttribute('src', artistAssetUrl(artist.image));
+      profileImg.setAttribute('alt', artist.name || '');
+    }
+    var bioWrap = $('[data-cms="artist-bio"]');
+    if (bioWrap && artist.bio) {
+      bioWrap.innerHTML = String(artist.bio)
+        .split(/\n+/)
+        .map(function (p) { return p.trim(); })
+        .filter(Boolean)
+        .map(function (p) {
+          return '<p class="bio">' + escapeHtml(p) + '</p>';
+        })
+        .join('');
+    }
+    var gallery = $('[data-cms="artist-portfolio"]');
+    if (gallery && Array.isArray(artist.photos)) {
+      var photos = artist.photos.map(String).filter(Boolean);
+      if (photos.length) {
+        gallery.innerHTML = photos
+          .map(function (src, i) {
+            var url = artistAssetUrl(src);
+            return (
+              '<div class="reveal" data-lightbox="' +
+              escapeAttr(url) +
+              '"><img src="' +
+              escapeAttr(url) +
+              '" alt="' +
+              escapeAttr((artist.name || 'Artist') + ' tattoo ' + (i + 1)) +
+              '" loading="lazy"></div>'
+            );
+          })
+          .join('');
+      } else {
+        gallery.innerHTML = '';
+      }
+    }
+  }
+
+  function applyArtists(a) {
+    if (!a) return;
+    setText('[data-cms="artists-page-intro"]', a.intro);
+
+    var roster = Array.isArray(a.roster) ? a.roster : [];
+    if (roster.length) {
+      document.querySelectorAll('[data-cms="artists-grid"]').forEach(function (grid) {
+        var scope = grid.getAttribute('data-artists-scope') || 'all';
+        var list =
+          scope === 'home'
+            ? roster.filter(function (r) {
+                return r.showOnHome !== false && r.showOnHome !== 'false';
+              })
+            : roster;
+        if (!list.length) return;
+        grid.innerHTML = list.map(artistCardHtml).join('');
+      });
+
+      var select = document.querySelector('select[name="artist"]');
+      if (select) {
+        var current = select.value;
+        select.innerHTML =
+          '<option value="">Select Artist</option>' +
+          roster
+            .map(function (r) {
+              return '<option value="' + escapeAttr(r.name || '') + '">' + escapeHtml(r.name || '') + '</option>';
+            })
+            .join('');
+        if (current) select.value = current;
+      }
+
+      applyArtistProfilePage(roster);
+
+      try {
+        window.dispatchEvent(new CustomEvent('outlaw:artists-rendered'));
+      } catch (e) {
+        /* ignore */
+      }
+      return;
+    }
+
+    // Legacy featured dimming when roster is absent
+    var featured = Array.isArray(a.featured) ? a.featured : [];
+    if (featured.length) {
+      document.querySelectorAll('[data-artist-name]').forEach(function (el) {
+        var name = (el.getAttribute('data-artist-name') || '').toLowerCase();
+        var match = featured.some(function (f) {
+          return name.indexOf(String(f).toLowerCase()) !== -1;
+        });
+        if (!match) el.classList.add('cms-artist-dim');
+        else el.classList.remove('cms-artist-dim');
+      });
+    }
+  }
+
+  function applyEvents(e) {
+    if (!e) return;
+    var posts = Array.isArray(e.posts) ? e.posts : [];
+    var grid = $('[data-cms="events-grid"]');
+    if (!grid || !posts.length) return;
+    grid.innerHTML = posts
+      .map(function (p) {
+        return (
+          '<article class="special-card">' +
+          '<p class="eyebrow">' + escapeHtml(p.date || '') + '</p>' +
+          '<h3>' + escapeHtml(p.title || '') + '</h3>' +
+          '<p>' + escapeHtml(p.body || '') + '</p>' +
+          '</article>'
+        );
+      })
+      .join('');
+  }
+
+  function applyGallery(g) {
+    if (!g) return;
+    var images = Array.isArray(g.images) ? g.images : [];
+    var flash = Array.isArray(g.flash) ? g.flash : [];
+    var gallery = $('[data-cms="gallery-grid"]');
+    if (gallery && images.length) {
+      gallery.innerHTML = images
+        .map(function (img) {
+          var url = typeof img === 'string' ? img : img.url;
+          var label = typeof img === 'string' ? '' : img.label || '';
+          if (!url) return '';
+          return (
+            '<figure class="gallery-item">' +
+            '<img src="' + escapeAttr(url) + '" alt="' + escapeAttr(label || 'Tattoo work') + '" loading="lazy">' +
+            (label ? '<figcaption>' + escapeHtml(label) + '</figcaption>' : '') +
+            '</figure>'
+          );
+        })
+        .join('');
+    }
+    var flashGrid = $('[data-cms="flash-grid"]');
+    if (flashGrid && flash.length) {
+      flashGrid.innerHTML = flash
+        .map(function (f) {
+          return (
+            '<div class="flash-card">' +
+            '<h3>' + escapeHtml(f.title || 'Flash') + '</h3>' +
+            '<p class="price">$' + escapeHtml(String(f.price != null ? f.price : '')) + '</p>' +
+            '</div>'
+          );
+        })
+        .join('');
+    }
+  }
+
+  function applyNavigation(n) {
+    if (!n || !Array.isArray(n.links)) return;
+    const nav = document.querySelector('header nav, nav#nav');
+    if (!nav) return;
+    const cta = n.links.find(function (l) { return /book/i.test(l.label); });
+    const rest = n.links.filter(function (l) {
+      return l !== cta && !/portal/i.test(l.label);
+    });
+    const path = location.pathname;
+    const hash = location.hash || '';
+    const onHome = /\/$|index\.html$/i.test(path);
+    nav.innerHTML =
+      rest
+        .map(function (l) {
+          var href = l.href || '';
+          var isHours = /#hours$/i.test(href) || /^hours$/i.test(l.label);
+          var isHome = /index\.html$/i.test(href) || /^home$/i.test(l.label);
+          var active = false;
+          if (isHours) {
+            active = onHome && hash === '#hours';
+          } else if (isHome) {
+            active = onHome && hash !== '#hours' && hash !== '#contact';
+          } else if (href && !href.startsWith('#')) {
+            active = path.endsWith(href) || path.endsWith('/' + href);
+          }
+          var attrs = ' href="' + escapeAttr(href) + '"';
+          if (isHome) attrs += ' data-nav="home"';
+          if (isHours) attrs += ' data-nav="hours"';
+          if (active) attrs += ' class="active"';
+          return '<a' + attrs + '>' + escapeHtml(l.label) + '</a>';
+        })
+        .join('') +
+      '<a href="/portal/" class="nav-cta nav-cta-outline">Portal</a>' +
+      (cta
+        ? '<a href="' + escapeAttr(cta.href) + '" class="nav-cta">' + escapeHtml(cta.label) + '</a>'
+        : '<a href="#contact" class="nav-cta">Book Now</a>');
+
+    var footerNav = $('[data-cms="footer-nav"]');
+    if (footerNav) {
+      footerNav.innerHTML = rest
+        .filter(function (l) {
+          return !/#hours$/i.test(l.href || '') && !/^hours$/i.test(l.label || '');
+        })
+        .map(function (l) {
+          return '<a href="' + escapeAttr(l.href || '#') + '">' + escapeHtml(l.label || '') + '</a>';
+        })
+        .join('');
+    }
+  }
+
+  function applyAbout(a) {
+    if (!a) return;
+    setText('[data-cms="about-eyebrow"]', a.eyebrow);
+    setText('[data-cms="about-title"]', a.title);
+    var body = $('[data-cms="about-body"]');
+    if (body && a.body) {
+      body.innerHTML = String(a.body)
+        .split(/\n+/)
+        .filter(Boolean)
+        .map(function (p) { return '<p>' + escapeHtml(p) + '</p>'; })
+        .join('');
+    }
+    setText('[data-cms="about-philosophy"]', a.philosophy);
+  }
+
+  function applySpecials(s) {
+    if (!s) return;
+    setText('[data-cms="specials-title"]', s.title);
+    setText('[data-cms="specials-intro"]', s.intro);
+    var grid = $('[data-cms="specials-grid"]');
+    if (grid && Array.isArray(s.deals)) {
+      grid.innerHTML = s.deals
+        .map(function (d) {
+          return (
+            '<article class="special-card">' +
+            '<h3>' + escapeHtml(d.title || '') + '</h3>' +
+            (d.price ? '<p class="price">' + escapeHtml(d.price) + '</p>' : '') +
+            '<p>' + escapeHtml(d.detail || '') + '</p>' +
+            '</article>'
+          );
+        })
+        .join('');
+    }
+  }
+
+  function applyFaq(f) {
+    if (!f || !Array.isArray(f.items) || !f.items.length) return;
+    var list = $('[data-cms="faq-list"]');
+    if (!list) return;
+    var items = f.items.filter(function (item) {
+      return item && (item.q || item.a);
+    });
+    if (!items.length) return;
+    list.innerHTML = items
+      .map(function (item) {
+        return (
+          '<div class="faq-item reveal">' +
+          '<button type="button" class="faq-question" aria-expanded="false">' +
+          escapeHtml(item.q || '') +
+          '</button>' +
+          '<div class="faq-answer">' +
+          escapeHtml(item.a || '') +
+          '</div>' +
+          '</div>'
+        );
+      })
+      .join('');
+  }
+
+  function applySeo(s) {
+    if (!s) return;
+    if (s.title) document.title = s.title;
+    var desc = document.querySelector('meta[name="description"]');
+    if (desc && s.description) desc.setAttribute('content', s.description);
+    var keys = document.querySelector('meta[name="keywords"]');
+    if (keys && s.keywords) keys.setAttribute('content', s.keywords);
+    var ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle && s.title) ogTitle.setAttribute('content', s.title);
+    var ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc && s.description) ogDesc.setAttribute('content', s.description);
+  }
+
+  function applyPiercing(p) {
+    if (!p) return;
+    setText('[data-cms="piercing-name"]', p.piercer);
+    setText('[data-cms="piercing-phone"]', p.phone);
+    setText('[data-cms="piercing-intro"]', p.intro);
+    setText('[data-cms="piercing-aftercare"]', p.aftercare);
   }
 
   if (document.readyState === 'loading') {

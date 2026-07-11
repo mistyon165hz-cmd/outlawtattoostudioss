@@ -9,14 +9,19 @@ import type {
   GiftCard,
   InventoryItem,
   Message,
+  PortalUser,
   RevenuePoint,
   ServiceRecord,
   SiteContent,
   Staff,
+  StockAdjustment,
   Supplier,
   Transaction,
   VacationRequest,
 } from './types';
+import { ROLE_DEFAULTS, SYSTEM_ROLE_SEED } from './permissions';
+import type { PortalRoleDef } from './permissions';
+import { defaultArtistRoster } from './site-defaults';
 
 const now = new Date();
 const iso = (d: Date) => d.toISOString();
@@ -73,22 +78,118 @@ export const demoMessages: Message[] = [
 ];
 
 export const demoSuppliers: Supplier[] = [
-  { id: 'sup1', name: 'Kingpin Tattoo Supply', contact_name: 'Mike', email: 'orders@kingpin.com', phone: '(800) 555-1001', notes: 'Needles, ink, gloves.' },
-  { id: 'sup2', name: 'Anatometal', contact_name: 'Sales', email: 'wholesale@anatometal.com', notes: 'Premium piercing jewelry.' },
-  { id: 'sup3', name: 'Eternal Ink', email: 'orders@eternalink.com', notes: 'Primary ink supplier.' },
+  { id: 'sup1', name: 'Kingpin Tattoo Supply', contact_name: 'Orders', email: 'orders@kingpin.com', phone: '(800) 555-1001', notes: 'Machines, needles, gloves, barriers.' },
+  { id: 'sup2', name: 'Anatometal', contact_name: 'Sales', email: 'wholesale@anatometal.com', notes: 'Implant-grade piercing jewelry.' },
+  { id: 'sup3', name: 'Eternal Ink', email: 'orders@eternalink.com', notes: 'Primary ink line.' },
+  { id: 'sup4', name: 'Industrial Strength', email: 'orders@industrialstrength.com', notes: 'Body jewelry & tools.' },
+  { id: 'sup5', name: 'Hustle Butter / Aftercare Co', email: 'wholesale@hustlebutter.com', notes: 'Client aftercare retail.' },
 ];
 
+// Expanded demo inventory mirrors the live catalog (subset keyed for demo ids)
 export const demoInventory: InventoryItem[] = [
-  { id: 'i1', name: 'Cheyenne Hawk Pen', department: 'tattoo', category: 'Machines', stock: 8, low_threshold: 3, unit: 'unit', unit_cost: 450, supplier_id: 'sup1' },
-  { id: 'i2', name: 'Round Liner 7RL', department: 'tattoo', category: 'Needles', stock: 4, low_threshold: 10, unit: 'box', unit_cost: 18, supplier_id: 'sup1' },
-  { id: 'i3', name: 'Dynamic Black Ink', department: 'tattoo', category: 'Ink', stock: 22, low_threshold: 8, unit: 'bottle', unit_cost: 12, supplier_id: 'sup3' },
-  { id: 'i4', name: 'Nitrile Gloves (M)', department: 'tattoo', category: 'Gloves', stock: 6, low_threshold: 5, unit: 'box', unit_cost: 14, supplier_id: 'sup1' },
-  { id: 'i5', name: 'Stencil Transfer Paper', department: 'tattoo', category: 'Stencil Supplies', stock: 15, low_threshold: 5, unit: 'pack', unit_cost: 22, supplier_id: 'sup1' },
-  { id: 'i6', name: 'Titanium Flat Back Stud', department: 'piercing', category: 'Titanium', stock: 48, low_threshold: 15, unit: 'piece', unit_cost: 8, supplier_id: 'sup2' },
-  { id: 'i7', name: '14k Gold Hoop', department: 'piercing', category: 'Gold', stock: 12, low_threshold: 5, unit: 'piece', unit_cost: 65, supplier_id: 'sup2' },
-  { id: 'i8', name: 'Surgical Steel Captive Ring', department: 'piercing', category: 'Surgical Steel', stock: 3, low_threshold: 8, unit: 'piece', unit_cost: 6, supplier_id: 'sup2' },
-  { id: 'i9', name: 'Piercing Needle 14g', department: 'piercing', category: 'Needles', stock: 30, low_threshold: 10, unit: 'box', unit_cost: 15, supplier_id: 'sup1' },
-  { id: 'i10', name: 'Hemostat Forceps', department: 'piercing', category: 'Tools', stock: 6, low_threshold: 2, unit: 'unit', unit_cost: 28, supplier_id: 'sup1' },
+  { id: 'i1', name: 'Cheyenne Hawk Pen', department: 'tattoo', category: 'Machines', stock: 4, low_threshold: 2, unit: 'unit', unit_cost: 450, supplier_id: 'sup1' },
+  { id: 'i2', name: 'Round Liner 7RL', department: 'tattoo', category: 'Needles', stock: 16, low_threshold: 8, unit: 'box', unit_cost: 18, supplier_id: 'sup1' },
+  { id: 'i3', name: 'Cartridge 7RL', department: 'tattoo', category: 'Cartridges', stock: 22, low_threshold: 10, unit: 'box', unit_cost: 30, supplier_id: 'sup1' },
+  { id: 'i4', name: 'Eternal Black', department: 'tattoo', category: 'Ink', stock: 30, low_threshold: 10, unit: 'bottle', unit_cost: 14, supplier_id: 'sup3' },
+  { id: 'i5', name: 'Nitrile Gloves M', department: 'tattoo', category: 'Gloves', stock: 16, low_threshold: 6, unit: 'box', unit_cost: 12, supplier_id: 'sup1' },
+  { id: 'i6', name: 'Stencil Transfer Paper', department: 'tattoo', category: 'Stencil Supplies', stock: 20, low_threshold: 6, unit: 'pack', unit_cost: 22, supplier_id: 'sup1' },
+  { id: 'i7', name: 'Barrier Film Roll', department: 'tattoo', category: 'PPE & Barriers', stock: 10, low_threshold: 3, unit: 'roll', unit_cost: 22, supplier_id: 'sup1' },
+  { id: 'i8', name: 'Green Soap Concentrate', department: 'tattoo', category: 'Cleaning', stock: 8, low_threshold: 3, unit: 'bottle', unit_cost: 16, supplier_id: 'sup1' },
+  { id: 'i9', name: 'Critical Atom Power Supply', department: 'tattoo', category: 'Power & Cables', stock: 5, low_threshold: 2, unit: 'unit', unit_cost: 185, supplier_id: 'sup1' },
+  { id: 'i10', name: 'Titanium Flat Back Labret 16g', department: 'piercing', category: 'Titanium', stock: 60, low_threshold: 20, unit: 'piece', unit_cost: 9, supplier_id: 'sup2' },
+  { id: 'i11', name: '14k Gold Hoop', department: 'piercing', category: 'Gold', stock: 10, low_threshold: 4, unit: 'piece', unit_cost: 65, supplier_id: 'sup2' },
+  { id: 'i12', name: 'Surgical Steel Captive Bead Ring', department: 'piercing', category: 'Surgical Steel', stock: 24, low_threshold: 8, unit: 'piece', unit_cost: 6, supplier_id: 'sup4' },
+  { id: 'i13', name: 'Piercing Needle 16g', department: 'piercing', category: 'Needles', stock: 45, low_threshold: 15, unit: 'box', unit_cost: 15, supplier_id: 'sup1' },
+  { id: 'i14', name: 'Hemostat Forceps', department: 'piercing', category: 'Tools', stock: 8, low_threshold: 2, unit: 'unit', unit_cost: 28, supplier_id: 'sup1' },
+  { id: 'i15', name: 'Piercing Aftercare Spray', department: 'piercing', category: 'Aftercare', stock: 36, low_threshold: 12, unit: 'bottle', unit_cost: 4, supplier_id: 'sup5' },
+  { id: 'i16', name: 'Shop Hoodie — Black M', department: 'retail', category: 'Apparel', stock: 12, low_threshold: 3, unit: 'unit', unit_cost: 28 },
+  { id: 'i17', name: 'Hustle Butter Deluxe', department: 'retail', category: 'Aftercare', stock: 40, low_threshold: 12, unit: 'jar', unit_cost: 7, supplier_id: 'sup5' },
+  { id: 'i18', name: 'Flash Sheet Print Pack', department: 'retail', category: 'Merch', stock: 25, low_threshold: 8, unit: 'pack', unit_cost: 4 },
+  { id: 'i19', name: 'Gift Card — $100', department: 'retail', category: 'Gift Cards', stock: 20, low_threshold: 5, unit: 'card', unit_cost: 0 },
+  { id: 'i20', name: 'Sticker Pack', department: 'retail', category: 'Merch', stock: 60, low_threshold: 20, unit: 'pack', unit_cost: 1.5 },
+];
+
+export const demoStockAdjustments: StockAdjustment[] = [
+  { id: 'sa1', item_id: 'i2', item_name: 'Round Liner 7RL', delta: -2, stock_after: 4, reason: 'Session use', created_at: daysAgo(1) },
+  { id: 'sa2', item_id: 'i12', item_name: 'Aftercare Balm', delta: 20, stock_after: 40, reason: 'Restock order', created_at: daysAgo(3) },
+];
+
+export const demoPortalRoles: PortalRoleDef[] = SYSTEM_ROLE_SEED.map((r, i) => ({
+  ...r,
+  id: `role-${r.slug}`,
+  created_at: daysAgo(400 - i),
+}));
+
+export const demoPortalUsers: PortalUser[] = [
+  {
+    id: 'pu1',
+    name: 'Brandon Fuller',
+    email: 'brandon@outlawtattoo.com',
+    phone: '(951) 412-8517',
+    role: 'founder',
+    roles: ['founder', 'artist'],
+    color: '#e63946',
+    is_active: true,
+    permissions: { ...ROLE_DEFAULTS.founder.permissions },
+    staff_id: 's1',
+    notes: 'Owner',
+    created_at: daysAgo(400),
+  },
+  {
+    id: 'pu2',
+    name: 'Erick Flores',
+    email: 'erick@outlawtattoo.com',
+    phone: '(714) 600-7934',
+    role: 'artist',
+    roles: ['artist'],
+    color: '#3b82f6',
+    is_active: true,
+    permissions: { ...ROLE_DEFAULTS.artist.permissions },
+    staff_id: 's2',
+    notes: '',
+    created_at: daysAgo(380),
+  },
+  {
+    id: 'pu3',
+    name: 'Devyn',
+    email: 'dev@outlawtattoo.com',
+    phone: '(951) 605-3523',
+    role: 'piercer',
+    roles: ['piercer'],
+    color: '#a855f7',
+    is_active: true,
+    permissions: { ...ROLE_DEFAULTS.piercer.permissions },
+    staff_id: 's4',
+    notes: 'Lead piercer',
+    created_at: daysAgo(250),
+  },
+  {
+    id: 'pu4',
+    name: 'Charlie',
+    email: 'charlie@outlawtattoo.com',
+    role: 'artist',
+    roles: ['artist'],
+    color: '#3b82f6',
+    is_active: true,
+    permissions: { ...ROLE_DEFAULTS.artist.permissions },
+    staff_id: 's3',
+    notes: '',
+    created_at: daysAgo(100),
+  },
+  {
+    id: 'pu5',
+    name: 'Alex Rivera',
+    email: 'alex.r@email.com',
+    phone: '(951) 555-2001',
+    role: 'client',
+    roles: ['client'],
+    color: '#94a3b8',
+    is_active: true,
+    permissions: { ...ROLE_DEFAULTS.client.permissions },
+    customer_id: 'c1',
+    notes: '',
+    created_at: daysAgo(120),
+  },
 ];
 
 export const demoTransactions: Transaction[] = [
@@ -221,7 +322,8 @@ export const demoSiteContent: SiteContent[] = [
     section: 'artists',
     content: {
       intro: 'Meet our custom tattoo artists.',
-      featured: ['Brandon', 'Erick', 'Charlie', 'Brooklyn', 'Danie', 'Joss'],
+      featured: ['Brandon', 'Erick', 'Charlie', 'Brooklyn', 'Danie', 'Joss', 'Chris'],
+      roster: defaultArtistRoster,
     },
     updated_at: daysAgo(14),
   },
@@ -362,5 +464,8 @@ export const demoAnalytics: AnalyticsSnapshot = {
   repeatRate: 62.4,
   cancellationRate: 4.8,
   averageTicket: 218,
-  websiteVisits: 8420,
+  completedSessions: 42,
+  walkIns: 11,
+  newCustomersMonth: 18,
+  depositsHeld: 2400,
 };

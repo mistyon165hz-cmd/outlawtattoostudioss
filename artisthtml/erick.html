@@ -7,6 +7,8 @@
 <meta name="description" content="Book Erick Flores at Outlaw Tattoo Studios in Temecula. View portfolio and request a consultation.">
 <link rel="icon" href="../images/Outlawtattoo-PR.png" type="image/png">
 <link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="../js/cms-config.js"></script>
+<script src="../js/cms.js" defer></script>
 </head>
 <body>
 
@@ -24,14 +26,14 @@
     <a href="../specials.html">Specials</a>
     <a href="../faq.html">FAQ</a>
     <a href="../about.html">About</a>
-    <a href="../index.html#contact" class="nav-cta">Book Now</a>
+    <a href="/portal/" class="nav-cta">Book Now</a>
   </nav>
 </header>
 
 <section class="artist-hero">
   <div class="artist-hero-content">
-    <h2>Erick Flores</h2>
-    <p>Tattoo Artist</p>
+    <h2 data-cms="artist-name">Erick Flores</h2>
+    <p data-cms="artist-role">Tattoo Artist</p>
     <div class="hero-socials">
       <a href="https://www.instagram.com/_flrstat2" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
       <a href="https://www.tiktok.com/@_ef888" target="_blank" rel="noopener" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
@@ -43,26 +45,28 @@
   <div class="container">
     <div class="profile-card reveal">
       <div class="profile-top">
-        <img src="../images/erick.jpeg" class="profile-img" alt="Erick Flores">
+        <img src="../images/Erick.jpeg" class="profile-img" data-cms="artist-image" alt="Erick Flores">
         <div class="profile-info">
-          <h2>Erick Flores</h2>
-          <p class="role">Tattoo Artist</p>
-          <p class="experience">(714) 600-7934</p>
+          <h2 data-cms="artist-name">Erick Flores</h2>
+          <p class="role" data-cms="artist-role">Tattoo Artist</p>
+          <p class="experience" data-cms="artist-phone">(714) 600-7934</p>
           <div class="profile-socials">
             <a href="https://www.instagram.com/_flrstat2" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
             <a href="https://www.tiktok.com/@_ef888" target="_blank" rel="noopener" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
           </div>
-          <a href="../index.html#contact" class="book-btn"><i class="fas fa-calendar"></i> Book Appointment</a>
+          <a href="/portal/" class="book-btn"><i class="fas fa-calendar"></i> Book Appointment</a>
         </div>
       </div>
+      <div data-cms="artist-bio">
       <p class="bio">Erick brings a fresh, creative energy to every piece he tattoos. Known for clean linework and bold custom designs, he works closely with clients to turn their ideas into tattoos they'll be proud to wear. Follow his Instagram for the latest work and flash availability.</p>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="gallery-section">
   <h2>Portfolio</h2>
-  <div class="gallery-grid reveal-stagger">
+  <div class="gallery-grid reveal-stagger" data-cms="artist-portfolio">
     <div class="reveal" data-lightbox="../images/erick1.jpeg"><img src="../images/erick1.jpeg" alt="Erick Flores tattoo 1" loading="lazy"></div>
     <div class="reveal" data-lightbox="../images/erick2.jpeg"><img src="../images/erick2.jpeg" alt="Erick Flores tattoo 2" loading="lazy"></div>
     <div class="reveal" data-lightbox="../images/erick3.jpeg"><img src="../images/erick3.jpeg" alt="Erick Flores tattoo 3" loading="lazy"></div>

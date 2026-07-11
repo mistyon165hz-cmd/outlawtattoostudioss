@@ -49,17 +49,21 @@ export function HorizontalBarChart({ data, dataKey, nameKey, title }: { data: Re
   return (
     <Card padding="lg">
       <CardHeader title={title} />
-      <div className="h-64">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} layout="vertical" margin={{ left: 20 }}>
-            <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-            <XAxis type="number" tickFormatter={(v) => (typeof v === 'number' && v > 500 ? `$${(v / 1000).toFixed(0)}k` : String(v))} />
-            <YAxis type="category" dataKey={nameKey} width={90} />
-            <Tooltip contentStyle={tooltipStyle} />
-            <Bar dataKey={dataKey} fill="#e63946" radius={[0, 4, 4, 0]} />
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
+      {data.length === 0 ? (
+        <p className="py-10 text-center text-sm text-dim">No completed sessions with staff assigned yet.</p>
+      ) : (
+        <div className="h-64">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={data} layout="vertical" margin={{ left: 20 }}>
+              <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+              <XAxis type="number" tickFormatter={(v) => (typeof v === 'number' && v > 500 ? `$${(v / 1000).toFixed(0)}k` : String(v))} />
+              <YAxis type="category" dataKey={nameKey} width={90} />
+              <Tooltip contentStyle={tooltipStyle} />
+              <Bar dataKey={dataKey} fill="#e63946" radius={[0, 4, 4, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      )}
     </Card>
   );
 }

@@ -35,7 +35,7 @@
       tryAlternate(img, alternates, index + 1);
       return;
     }
-    img.dataset.fallbackIdx = index;
+    img.dataset.fallbackIdx = String(index);
     img.src = next;
   }
 
@@ -45,7 +45,8 @@
     img.addEventListener('error', () => {
       const filename = getFilename(img.src);
       const alternates = getAlternates(filename);
-      const idx = parseInt(img.dataset.fallbackIdx || '0', 10) + 1;
+      // Start at 0 so the first alias is actually tried
+      const idx = img.dataset.fallbackIdx == null ? 0 : parseInt(img.dataset.fallbackIdx, 10) + 1;
       tryAlternate(img, alternates, idx);
     });
   }
@@ -93,13 +94,42 @@
   /* ── Smooth scroll for anchor links ── */
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     anchor.addEventListener('click', function (e) {
-      const target = document.querySelector(this.getAttribute('href'));
+      const href = this.getAttribute('href');
+      const target = document.querySelector(href);
       if (target) {
         e.preventDefault();
         target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        history.replaceState(null, '', href);
+        if (typeof updateHomeNavActive === 'function') updateHomeNavActive(href);
       }
     });
   });
+
+  /* ── Home page: underline Hours (not Home) when on #hours ── */
+  function updateHomeNavActive(forcedHash) {
+    const homeLink = document.querySelector('nav a[data-nav="home"], nav a[href="index.html"], nav a[href="./index.html"]');
+    const hoursLink = document.querySelector('nav a[data-nav="hours"], nav a[href="#hours"], nav a[href="index.html#hours"]');
+    if (!hoursLink && !homeLink) return;
+
+    const hash = forcedHash || location.hash || '';
+    const hoursSection = document.getElementById('hours');
+    let onHours = hash === '#hours';
+
+    if (!forcedHash && hoursSection) {
+      const rect = hoursSection.getBoundingClientRect();
+      const mid = window.innerHeight * 0.35;
+      onHours = rect.top <= mid && rect.bottom > mid;
+    }
+
+    if (homeLink) homeLink.classList.toggle('active', !onHours && hash !== '#contact');
+    if (hoursLink) hoursLink.classList.toggle('active', onHours);
+  }
+
+  if (document.getElementById('hours')) {
+    updateHomeNavActive();
+    window.addEventListener('scroll', () => updateHomeNavActive(), { passive: true });
+    window.addEventListener('hashchange', () => updateHomeNavActive());
+  }
 
   /* ── Scroll reveal ── */
   const revealEls = document.querySelectorAll('.reveal');
@@ -120,19 +150,29 @@
     revealEls.forEach((el) => el.classList.add('visible'));
   }
 
-  /* ── FAQ accordion ── */
-  document.querySelectorAll('.faq-question').forEach((question) => {
-    question.addEventListener('click', () => {
-      const item = question.closest('.faq-item');
-      const isActive = item.classList.contains('active');
-
-      document.querySelectorAll('.faq-item.active').forEach((open) => {
-        if (open !== item) open.classList.remove('active');
-      });
-
-      item.classList.toggle('active', !isActive);
-      question.setAttribute('aria-expanded', !isActive);
+  /* ── FAQ accordion (delegated so CMS-replaced items still work) ── */
+  document.addEventListener('click', (e) => {
+    const question = e.target instanceof Element ? e.target.closest('.faq-question') : null;
+    if (!question) return;
+    const item = question.closest('.faq-item');
+    if (!item) return;
+    const isActive = item.classList.contains('active');
+    document.querySelectorAll('.faq-item.active').forEach((open) => {
+      if (open !== item) {
+        open.classList.remove('active');
+        const q = open.querySelector('.faq-question');
+        if (q) q.setAttribute('aria-expanded', 'false');
+      }
     });
+    item.classList.toggle('active', !isActive);
+    question.setAttribute('aria-expanded', String(!isActive));
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const question = e.target instanceof Element ? e.target.closest('.faq-question') : null;
+    if (!question) return;
+    e.preventDefault();
+    question.click();
   });
 
   /* ── Lightbox gallery ── */
@@ -209,6 +249,55 @@
       handleFiles(e.dataTransfer.files);
     });
     fileInput.addEventListener('change', () => handleFiles(fileInput.files));
+  }
+
+  /* ── Public consultation form → portal ── */
+  const consultForm = document.getElementById('consultation-form');
+  const consultStatus = document.getElementById('consultation-form-status');
+  if (consultForm) {
+    consultForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(consultForm);
+      const payload = {
+        name: String(fd.get('name') || '').trim(),
+        email: String(fd.get('email') || '').trim(),
+        phone: String(fd.get('phone') || '').trim(),
+        preferred_date: String(fd.get('preferred_date') || '').trim(),
+        artist: String(fd.get('artist') || '').trim(),
+        placement: String(fd.get('placement') || '').trim(),
+        size: String(fd.get('size') || '').trim(),
+        description: String(fd.get('description') || '').trim(),
+      };
+      const btn = consultForm.querySelector('[type="submit"]');
+      const setStatus = (msg, ok) => {
+        if (!consultStatus) return;
+        consultStatus.hidden = false;
+        consultStatus.textContent = msg;
+        consultStatus.classList.toggle('is-error', !ok);
+        consultStatus.classList.toggle('is-ok', !!ok);
+      };
+      if (btn) btn.disabled = true;
+      setStatus('Sending your consultation request…', true);
+      try {
+        const res = await fetch('/api/public-consultation', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Request failed');
+        setStatus(data.message || 'Request received — the studio will follow up soon.', true);
+        consultForm.reset();
+        if (preview) preview.innerHTML = '';
+      } catch (err) {
+        setStatus(
+          err instanceof Error ? err.message : 'Could not send request. Please call the shop.',
+          false,
+        );
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
   }
 
   /* ── Announcement bar dismiss ── */

@@ -119,7 +119,7 @@ create table if not exists public.suppliers (
 create table if not exists public.inventory_items (
   id uuid primary key default gen_random_uuid(),
   name text not null,
-  department text not null check (department in ('tattoo', 'piercing')),
+  department text not null check (department in ('tattoo', 'piercing', 'retail')),
   category text not null,
   stock int not null default 0,
   low_threshold int not null default 5,
@@ -178,6 +178,36 @@ create table if not exists public.vacation_requests (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.portal_users (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  email text not null,
+  phone text,
+  role text not null check (role in ('founder', 'artist', 'piercer', 'client')),
+  color text not null default '#94a3b8',
+  is_active boolean not null default true,
+  permissions jsonb not null default '{}'::jsonb,
+  staff_id uuid references public.staff(id) on delete set null,
+  customer_id uuid references public.customers(id) on delete set null,
+  notes text not null default '',
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.stock_adjustments (
+  id uuid primary key default gen_random_uuid(),
+  item_id uuid,
+  item_name text not null default '',
+  delta integer not null,
+  stock_after integer not null default 0,
+  reason text not null default '',
+  created_at timestamptz not null default now()
+);
+
+-- Allow retail department on inventory (safe re-apply)
+alter table public.inventory_items drop constraint if exists inventory_items_department_check;
+alter table public.inventory_items add constraint inventory_items_department_check
+  check (department in ('tattoo', 'piercing', 'retail'));
+
 -- ── Row Level Security: founder only ───────────────────────────
 do $$
 declare t text;
@@ -185,7 +215,8 @@ begin
   foreach t in array array[
     'profiles', 'staff', 'customers', 'appointments', 'service_records',
     'documents', 'messages', 'inventory_items', 'suppliers', 'transactions',
-    'gift_cards', 'campaigns', 'site_content', 'vacation_requests'
+    'gift_cards', 'campaigns', 'site_content', 'vacation_requests',
+    'portal_users', 'stock_adjustments'
   ] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists founder_all on public.%I', t);

@@ -14,7 +14,7 @@ export function Card({ children, className, glow, padding = 'md' }: CardProps) {
   return (
     <div
       className={cn(
-        'card-gradient rounded-xl border border-edge shadow-card transition-all duration-300',
+        'card-gradient rounded-xl premium-border shadow-card transition-all duration-300',
         glow && 'animate-pulse-glow border-edge-accent',
         pad[padding],
         className,

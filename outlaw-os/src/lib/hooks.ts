@@ -21,7 +21,10 @@ export function useAsync<T>(loader: () => Promise<T>, deps: unknown[] = []) {
         }
       })
       .catch((e: Error) => {
-        if (!cancelled) setError(e.message);
+        if (!cancelled) {
+          setError(e.message);
+          // Keep previous data so the UI doesn't spin forever on refresh errors
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);

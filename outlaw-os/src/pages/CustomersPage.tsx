@@ -1,4 +1,4 @@
-import { ChevronRight, Mail, Phone, Plus } from 'lucide-react';
+import { ChevronRight, Mail, Phone, Plus, Shield } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge } from '../components/ui/Badge';
@@ -8,11 +8,14 @@ import { Input, Textarea } from '../components/ui/Input';
 import { Modal } from '../components/ui/Modal';
 import { LoadingGrid, PageHeader, SearchInput } from '../components/ui/PageHeader';
 import { api } from '../lib/api';
+import { useAuth } from '../lib/auth';
 import { usd } from '../lib/format';
 import { useAsync } from '../lib/hooks';
 import { getCustomerLifetimeSpend } from '../lib/names';
 
 export function CustomersPage() {
+  const { canEdit } = useAuth();
+  const editable = canEdit('customers');
   const [query, setQuery] = useState('');
   const { data: customers, loading, reload } = useAsync(() => api.customers());
   const [open, setOpen] = useState(false);
@@ -48,9 +51,9 @@ export function CustomersPage() {
   return (
     <div>
       <PageHeader
-        title="Customer CRM"
-        subtitle="Profiles, history, waivers, messages, loyalty, and lifetime value."
-        action={<Button onClick={() => setOpen(true)}><Plus size={16} /> Add Customer</Button>}
+        title="Clients"
+        subtitle="CRM profiles linked with Users & Roles — portal Client logins show up here automatically."
+        action={editable ? <Button onClick={() => setOpen(true)}><Plus size={16} /> Add Client</Button> : undefined}
       />
       <div className="mb-6">
         <SearchInput value={query} onChange={setQuery} placeholder="Search by name, email, or phone…" />
@@ -70,6 +73,9 @@ export function CustomersPage() {
                 <ChevronRight size={18} className="text-dim group-hover:text-blood" />
               </div>
               <div className="mt-4 flex flex-wrap gap-2">
+                {c.has_portal_login && (
+                  <Badge tone="success"><span className="inline-flex items-center gap-1"><Shield size={10} /> Portal</span></Badge>
+                )}
                 <Badge tone="info">{c.loyalty_points} pts</Badge>
                 <Badge>{usd(getCustomerLifetimeSpend(c.id))} lifetime</Badge>
               </div>
@@ -78,13 +84,16 @@ export function CustomersPage() {
         ))}
       </div>
 
-      <Modal open={open} onClose={() => setOpen(false)} title="Add Customer">
+      <Modal open={open} onClose={() => setOpen(false)} title="Add Client">
         <div className="space-y-4">
           <Input label="Full Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
           <Input label="Email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
           <Input label="Phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
           <Input label="Birthday" type="date" value={form.birthday} onChange={(e) => setForm({ ...form, birthday: e.target.value })} />
           <Textarea label="Internal Notes" value={form.internal_notes} onChange={(e) => setForm({ ...form, internal_notes: e.target.value })} />
+          <p className="text-xs text-dim">
+            To give them a portal login, add the same person under Users & Roles with the Client role.
+          </p>
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
             <Button onClick={save} disabled={saving || !form.name.trim()}>{saving ? 'Saving…' : 'Create'}</Button>

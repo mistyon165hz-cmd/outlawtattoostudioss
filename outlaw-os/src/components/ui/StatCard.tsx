@@ -17,7 +17,7 @@ export function StatCard({ label, value, icon: Icon, change, prefix, className }
     : value;
 
   return (
-    <div className={cn('card-gradient group rounded-xl border border-edge p-5 shadow-card transition-all duration-300 hover:border-edge-accent hover:-translate-y-0.5', className)}>
+    <div className={cn('card-gradient group rounded-xl premium-border p-5 shadow-card transition-all duration-300 hover:border-edge-accent hover:-translate-y-0.5', className)}>
       <div className="mb-3 flex items-center justify-between">
         <span className="text-[11px] font-semibold uppercase tracking-widest text-muted">{label}</span>
         <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blood/10 text-blood transition-colors group-hover:bg-blood/20">

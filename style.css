@@ -376,6 +376,20 @@ nav a.nav-cta:hover {
   box-shadow: 0 6px 22px rgba(230, 57, 70, 0.5);
 }
 
+nav a.nav-cta-outline {
+  background: transparent;
+  color: #fff !important;
+  border: 1px solid rgba(230, 57, 70, 0.65);
+  box-shadow: none;
+  margin-left: 6px;
+}
+
+nav a.nav-cta-outline:hover {
+  background: rgba(230, 57, 70, 0.12);
+  border-color: var(--red);
+  box-shadow: 0 4px 16px rgba(230, 57, 70, 0.2);
+}
+
 .menu-toggle {
   display: none;
   background: none;
@@ -714,6 +728,59 @@ nav a.nav-cta:hover {
   margin-bottom: 8px;
 }
 
+.artist-live-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 10px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.artist-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #666;
+  box-shadow: 0 0 0 0 rgba(102, 102, 102, 0.4);
+}
+
+.artist-live-status.is-online {
+  color: #3ddc84;
+}
+.artist-live-status.is-online .artist-live-dot {
+  background: #3ddc84;
+  box-shadow: 0 0 10px rgba(61, 220, 132, 0.65);
+  animation: artistLivePulse 1.8s ease-in-out infinite;
+}
+
+.artist-live-status.is-busy {
+  color: #e63946;
+}
+.artist-live-status.is-busy .artist-live-dot {
+  background: #e63946;
+  box-shadow: 0 0 10px rgba(230, 57, 70, 0.55);
+}
+
+.artist-live-status.is-away {
+  color: #e0b34d;
+}
+.artist-live-status.is-away .artist-live-dot {
+  background: #e0b34d;
+}
+
+.artist-live-status.is-offline {
+  color: #777;
+}
+
+@keyframes artistLivePulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.25); opacity: 0.7; }
+}
+
 .artist-card-body .phone {
   font-family: var(--font-ui);
   font-size: 13px;
@@ -969,6 +1036,27 @@ nav a.nav-cta:hover {
   right: 0;
   height: 3px;
   background: linear-gradient(90deg, var(--red-dark), var(--red), var(--red-dark));
+}
+
+.portal-book-note {
+  margin-top: 1.25rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.form-status {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.form-status.is-ok {
+  color: #7dcea0;
+}
+
+.form-status.is-error {
+  color: var(--red);
 }
 
 .form-row {
@@ -1242,6 +1330,11 @@ nav a.nav-cta:hover {
   align-items: center;
   gap: 16px;
   transition: color var(--transition);
+  width: 100%;
+  background: none;
+  border: 0;
+  color: inherit;
+  text-align: left;
 }
 
 .faq-question::after {
@@ -2221,6 +2314,10 @@ nav a.nav-cta:hover {
     display: flex;
   }
 
+  nav a.nav-cta-outline {
+    margin: 8px 26px 0;
+  }
+
   .hero-home-content { padding: 70px 26px; }
   .hero-home { min-height: calc(100svh - 80px); }
   .section { padding: 76px 0; }
@@ -2262,3 +2359,16 @@ nav a.nav-cta:hover {
   .portfolio-marquee img { height: 180px; }
   .jewelry-grid, .aftercare-grid { grid-template-columns: 1fr; max-width: 360px; }
 }
+
+/* CMS pricing list (FAQ / services) */
+.pricing-list { display: grid; gap: 0.75rem; max-width: 640px; }
+.pricing-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(19,19,19,0.8);
+}
+.pricing-row strong { color: #e63946; }
+.cms-artist-dim { opacity: 0.55; }

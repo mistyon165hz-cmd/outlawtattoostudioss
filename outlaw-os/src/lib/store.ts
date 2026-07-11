@@ -8,10 +8,13 @@ import {
   demoGiftCards,
   demoInventory,
   demoMessages,
+  demoPortalUsers,
+  demoPortalRoles,
   demoRevenueChart,
   demoServiceRecords,
   demoSiteContent,
   demoStaff,
+  demoStockAdjustments,
   demoSuppliers,
   demoTransactions,
   demoVacations,
@@ -25,17 +28,23 @@ import type {
   Document,
   GiftCard,
   InventoryItem,
+  LivePresence,
   Message,
+  PortalUser,
+  PresencePerson,
   RevenuePoint,
   ServiceRecord,
   SiteContent,
   Staff,
+  StockAdjustment,
   Supplier,
   Transaction,
   VacationRequest,
 } from './types';
+import type { PortalRoleDef } from './permissions';
+import { normalizePortalRoles, primaryRole, userHasRole } from './permissions';
 
-const STORAGE_KEY = 'outlaw-os-demo-store-v1';
+const STORAGE_KEY = 'outlaw-os-demo-store-v2';
 
 export interface DemoStore {
   staff: Staff[];
@@ -51,6 +60,9 @@ export interface DemoStore {
   campaigns: Campaign[];
   siteContent: SiteContent[];
   vacations: VacationRequest[];
+  portalUsers: PortalUser[];
+  portalRoles: PortalRoleDef[];
+  stockAdjustments: StockAdjustment[];
   activity: ActivityItem[];
   revenueChart: RevenuePoint[];
   analytics: AnalyticsSnapshot;
@@ -71,6 +83,9 @@ function seed(): DemoStore {
     campaigns: structuredClone(demoCampaigns),
     siteContent: structuredClone(demoSiteContent),
     vacations: structuredClone(demoVacations),
+    portalUsers: structuredClone(demoPortalUsers),
+    portalRoles: structuredClone(demoPortalRoles),
+    stockAdjustments: structuredClone(demoStockAdjustments),
     activity: structuredClone(demoActivity),
     revenueChart: structuredClone(demoRevenueChart),
     analytics: structuredClone(demoAnalytics),
@@ -143,7 +158,10 @@ type Collection =
   | 'giftCards'
   | 'campaigns'
   | 'siteContent'
-  | 'vacations';
+  | 'vacations'
+  | 'portalUsers'
+  | 'portalRoles'
+  | 'stockAdjustments';
 
 export function demoList<K extends Collection>(key: K): DemoStore[K] {
   return store[key];
@@ -199,5 +217,92 @@ export function computeMetrics() {
     newCustomers: store.customers.filter((c) => Date.now() - new Date(c.created_at).getTime() < 30 * 86400000).length,
     inventoryAlerts: store.inventory.filter((i) => i.stock <= i.low_threshold).length,
     staffOnline: store.staff.filter((s) => s.is_active).length,
+  };
+}
+
+export function computeLivePresence(): LivePresence {
+  const store = getStore();
+  const localDay = (value: string | Date) => {
+    const d = typeof value === 'string' ? new Date(value) : value;
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  const today = localDay(new Date());
+  const liveStatuses = new Set(['pending', 'confirmed', 'walk_in', 'waitlist']);
+
+  const todaysAppts = store.appointments.filter(
+    (a) => localDay(a.starts_at) === today && liveStatuses.has(a.status),
+  );
+
+  const artists = store.staff.filter((s) => s.role === 'artist' && s.is_active);
+  const piercers = store.staff.filter((s) => s.role === 'piercer' && s.is_active);
+
+  const artistIds = new Set(
+    todaysAppts.filter((a) => a.kind === 'tattoo' || a.kind === 'consultation').map((a) => a.staff_id),
+  );
+  const piercerIds = new Set(todaysAppts.filter((a) => a.kind === 'piercing').map((a) => a.staff_id));
+
+  const activeArtists = artists.filter((s) => artistIds.has(s.id));
+  const activePiercers = piercers.filter((s) => piercerIds.has(s.id));
+
+  let founderOnline = true;
+  let founderName = 'Founder';
+  try {
+    const raw = localStorage.getItem('outlaw-os-founder-heartbeat');
+    founderOnline = raw ? Date.now() - Number(raw) < 90_000 : true;
+    const profile = localStorage.getItem('outlaw-os-account-profile-v1');
+    if (profile) founderName = (JSON.parse(profile) as { name?: string }).name || founderName;
+  } catch {
+    /* ignore */
+  }
+
+  const clientIds = new Set(todaysAppts.map((a) => a.customer_id).filter(Boolean));
+
+  let demoStatus: PresencePerson['status'] = 'online';
+  try {
+    const raw = localStorage.getItem('outlaw-os-demo-presence');
+    if (raw) demoStatus = (JSON.parse(raw) as { status?: PresencePerson['status'] }).status ?? 'online';
+  } catch {
+    /* ignore */
+  }
+
+  const people: PresencePerson[] = store.portalUsers
+    .filter((u) => u.is_active)
+    .map((u) => {
+      const roles = normalizePortalRoles(u.roles?.length ? u.roles : u.role);
+      const isSelf = userHasRole({ roles, role: primaryRole(roles) }, 'founder');
+      const isOnline = isSelf ? founderOnline && demoStatus !== 'offline' : false;
+      return {
+        portal_user_id: u.id,
+        auth_user_id: u.auth_user_id,
+        name: u.name,
+        email: u.email,
+        role: primaryRole(roles),
+        roles,
+        status: isSelf ? demoStatus : 'offline',
+        status_message: '',
+        last_seen_at: isSelf ? new Date().toISOString() : undefined,
+        is_online: isOnline,
+      };
+    });
+
+  return {
+    founder: { online: founderOnline && demoStatus !== 'offline', name: founderName, status: demoStatus },
+    artists: {
+      online: people.filter((p) => userHasRole(p, 'artist') && p.is_online).length || activeArtists.length,
+      total: people.filter((p) => userHasRole(p, 'artist')).length || artists.length,
+      activeNames: people.filter((p) => userHasRole(p, 'artist') && p.is_online).map((p) => p.name),
+    },
+    piercers: {
+      online: people.filter((p) => userHasRole(p, 'piercer') && p.is_online).length || activePiercers.length,
+      total: people.filter((p) => userHasRole(p, 'piercer')).length || piercers.length,
+      activeNames: people.filter((p) => userHasRole(p, 'piercer') && p.is_online).map((p) => p.name),
+    },
+    clients: {
+      inShop: clientIds.size,
+      online: people.filter((p) => userHasRole(p, 'client') && p.is_online).length,
+      total: people.filter((p) => userHasRole(p, 'client')).length,
+    },
+    people,
+    updatedAt: new Date().toISOString(),
   };
 }

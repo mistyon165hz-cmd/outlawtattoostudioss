@@ -8,11 +8,14 @@ import { Modal } from '../components/ui/Modal';
 import { LoadingGrid, PageHeader, Tabs } from '../components/ui/PageHeader';
 import { StatCard } from '../components/ui/StatCard';
 import { api } from '../lib/api';
+import { useAuth } from '../lib/auth';
 import { usd } from '../lib/format';
 import { useAsync } from '../lib/hooks';
 import type { TransactionKind } from '../lib/types';
 
 export function FinancePage() {
+  const { canEdit } = useAuth();
+  const editable = canEdit('finance');
   const [tab, setTab] = useState('overview');
   const { data: transactions, loading, reload } = useAsync(() => api.transactions());
   const { data: giftCards, reload: reloadCards } = useAsync(() => api.giftCards());
@@ -85,10 +88,12 @@ export function FinancePage() {
         title="Financial Center"
         subtitle="Payments, deposits, refunds, gift cards, payroll, and profit."
         action={
-          <div className="flex gap-2">
-            <Button variant="secondary" onClick={() => setGcOpen(true)}><Gift size={16} /> Gift Card</Button>
-            <Button onClick={() => setTxOpen(true)}><Plus size={16} /> Record Transaction</Button>
-          </div>
+          editable ? (
+            <div className="flex gap-2">
+              <Button variant="secondary" onClick={() => setGcOpen(true)}><Gift size={16} /> Gift Card</Button>
+              <Button onClick={() => setTxOpen(true)}><Plus size={16} /> Record Transaction</Button>
+            </div>
+          ) : undefined
         }
       />
 
@@ -96,7 +101,7 @@ export function FinancePage() {
         <StatCard label="Revenue" value={totals.payments + totals.deposits} icon={TrendingUp} prefix="$" />
         <StatCard label="Expenses" value={totals.expenses} icon={TrendingDown} prefix="$" />
         <StatCard label="Payroll" value={totals.payroll} icon={Receipt} prefix="$" />
-        <StatCard label="Net Profit" value={totals.profit} icon={CreditCard} prefix="$" change={totals.profit > 0 ? 8 : -4} />
+        <StatCard label="Net Profit" value={totals.profit} icon={CreditCard} prefix="$" />
       </div>
 
       <Tabs
@@ -209,7 +214,7 @@ export function FinancePage() {
             <option value="ach">ACH</option>
             <option value="gift_card">Gift Card</option>
           </Select>
-          <Select label="Customer (optional)" value={txForm.customer_id} onChange={(e) => setTxForm({ ...txForm, customer_id: e.target.value })}>
+          <Select label="Client (optional)" value={txForm.customer_id} onChange={(e) => setTxForm({ ...txForm, customer_id: e.target.value })}>
             <option value="">None</option>
             {customers?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </Select>
