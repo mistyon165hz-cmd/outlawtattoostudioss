@@ -1,0 +1,60 @@
+/* FAQ */
+
+:root{
+--font-body:'Cinzel', serif;
+--font-display:'TattooShop', serif;
+}
+
+.faq{
+padding:100px 10%;
+background:#0a0a0a;
+text-align:center;
+}
+
+.faq-hint{
+color:  #aaa;
+margin-bottom:40px;
+font-family:var(--font-body);
+}
+.faq-q{
+color:  #ffffff;
+margin-bottom:40px;
+font-family:var(--font-display);
+letter-spacing:3px;
+}
+
+.faq-list{
+max-width:800px;
+margin:auto;
+display:flex;
+flex-direction:column;
+gap:12px;
+}
+
+.faq-item{
+background:#111;
+border-radius:6px;
+border:1px solid #333;
+overflow:hidden;
+}
+
+.faq-question{
+padding:18px;
+font-family:var(--font-body);
+font-weight:bold;
+cursor:pointer;
+text-align:left;
+}
+
+.faq-answer{
+padding:18px;
+border-top:1px solid #cf0000;
+color:#ff0000;
+font-family:var(--font-body);
+display:none;
+}
+
+.faq-item.active .faq-answer{
+display:block;
+}
+

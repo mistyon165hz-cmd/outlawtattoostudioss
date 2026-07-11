@@ -1,0 +1,96 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-ink: #080808;
+  --color-elevated: #0e0e0e;
+  --color-panel: #131313;
+  --color-panel-hover: #1a1a1a;
+  --color-edge: rgba(255, 255, 255, 0.07);
+  --color-edge-accent: rgba(230, 57, 70, 0.35);
+  --color-blood: #e63946;
+  --color-blood-bright: #ff4d5a;
+  --color-blood-dark: #8b0000;
+  --color-smoke: #f2f2f2;
+  --color-muted: #9a9a9a;
+  --color-dim: #616161;
+  --font-tattoo: 'Pirata One', Georgia, serif;
+  --font-head: 'Bebas Neue', 'Arial Narrow', sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --shadow-glow: 0 0 34px rgba(230, 57, 70, 0.45);
+  --shadow-glow-sm: 0 0 16px rgba(230, 57, 70, 0.3);
+  --shadow-card: 0 18px 44px rgba(0, 0, 0, 0.55);
+}
+
+body {
+  background: var(--color-ink);
+  color: var(--color-smoke);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--color-blood); color: #fff; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--color-ink); }
+::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-blood-dark); }
+
+/* ── Reusable primitives ── */
+@utility glass {
+  background: rgba(19, 19, 19, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+@utility card-gradient {
+  background: linear-gradient(165deg, #161616 0%, #0d0d0d 100%);
+}
+
+@utility red-gradient {
+  background: linear-gradient(135deg, #e63946, #c22833);
+}
+
+@utility text-glow {
+  text-shadow: 0 0 22px rgba(230, 57, 70, 0.55);
+}
+
+/* ── Animations ── */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 12px rgba(230, 57, 70, 0.25); }
+  50% { box-shadow: 0 0 26px rgba(230, 57, 70, 0.5); }
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+.animate-rise { animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-fade { animation: fadeIn 0.3s ease both; }
+.animate-pulse-glow { animation: pulseGlow 3s ease-in-out infinite; }
+
+.stagger > * { animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stagger > *:nth-child(1) { animation-delay: 0.02s; }
+.stagger > *:nth-child(2) { animation-delay: 0.06s; }
+.stagger > *:nth-child(3) { animation-delay: 0.1s; }
+.stagger > *:nth-child(4) { animation-delay: 0.14s; }
+.stagger > *:nth-child(5) { animation-delay: 0.18s; }
+.stagger > *:nth-child(6) { animation-delay: 0.22s; }
+.stagger > *:nth-child(7) { animation-delay: 0.26s; }
+.stagger > *:nth-child(8) { animation-delay: 0.3s; }
+
+/* Recharts dark-theme polish */
+.recharts-cartesian-grid line { stroke: rgba(255, 255, 255, 0.05); }
+.recharts-text { fill: #9a9a9a; font-size: 11px; font-family: 'Inter', sans-serif; }
+.recharts-default-tooltip { border-radius: 10px !important; }
