@@ -1,0 +1,100 @@
+{
+  "announce": {
+    "enabled": true,
+    "text": "Friday the 13th Flash Specials — Tattoos starting at $31!",
+    "linkText": "See all deals",
+    "linkHref": "specials.html"
+  },
+  "hero": {
+    "title": "Temecula's",
+    "highlight": "Top Artists",
+    "body": "Custom tattoos, professional piercing, and bold artwork built to last — in a studio where creativity has no rules.",
+    "tags": ["Traditional", "Blackwork", "Fine Line", "Realism", "Cover-Ups"],
+    "ctaPrimaryLabel": "Book Consultation",
+    "ctaPrimaryHref": "#contact",
+    "ctaSecondaryLabel": "Meet Our Artists",
+    "ctaSecondaryHref": "artist.html",
+    "backgroundImage": ""
+  },
+  "stats": [
+    { "value": "6", "label": "Pro Artists" },
+    { "value": "16+", "label": "Years Experience" },
+    { "value": "7", "label": "Days a Week" },
+    { "value": "100%", "label": "Custom Work" }
+  ],
+  "servicesSection": {
+    "eyebrow": "What We Do",
+    "title": "Studio Services",
+    "subtitle": "From your first tattoo to your tenth piercing — every piece gets the same level of care and craft."
+  },
+  "services": [
+    {
+      "icon": "fa-pen-nib",
+      "title": "Custom Tattoos",
+      "body": "Original designs tailored to your vision, placement, and style. Every piece is one of a kind.",
+      "linkLabel": "Book a consult →",
+      "linkHref": "#contact"
+    },
+    {
+      "icon": "fa-gem",
+      "title": "Body Piercing",
+      "body": "Professional piercing with implant-grade jewelry, sterile technique, and expert aftercare guidance.",
+      "linkLabel": "View piercing →",
+      "linkHref": "bpiercing.html"
+    },
+    {
+      "icon": "fa-fire",
+      "title": "Cover-Ups & Reworks",
+      "body": "Transform old ink into something you'll be proud to wear. Strategic design for lasting results.",
+      "linkLabel": "Find an artist →",
+      "linkHref": "artist.html"
+    }
+  ],
+  "portfolioImages": [
+    "images/brandon0.jpeg",
+    "images/brandon1.jpeg",
+    "images/erick1.jpeg",
+    "images/charlie1.jpeg",
+    "images/danie1.jpeg",
+    "images/brook1.jpeg",
+    "images/joss1.jpeg",
+    "images/bella1.jpeg"
+  ],
+  "artistsSection": {
+    "eyebrow": "The Team",
+    "title": "Meet Our Artists",
+    "subtitle": "Six talented artists, each with their own style and specialty. Click any artist to learn more.",
+    "ctaLabel": "View All 6 Artists",
+    "ctaHref": "artist.html"
+  },
+  "hoursSection": {
+    "eyebrow": "Visit Us",
+    "title": "Hours & Location",
+    "subtitle": "Walk-ins welcome when artists are available. Jefferson Ave in the heart of Temecula."
+  },
+  "hours": [
+    { "day": "Monday & Tuesday", "time": "By Appointment" },
+    { "day": "Wednesday", "time": "12pm – 9pm" },
+    { "day": "Thursday", "time": "12pm – 9pm" },
+    { "day": "Friday", "time": "12pm – 11pm" },
+    { "day": "Saturday", "time": "12pm – 11pm" },
+    { "day": "Sunday", "time": "12pm – 9pm" }
+  ],
+  "contact": {
+    "address": "27470 Jefferson Ave Ste. 4, Temecula, CA 92590",
+    "phone": "(951) 587-9713",
+    "email": "outlawtattootemecula@gmail.com",
+    "instagram": "@outlawtattootemecula",
+    "instagramUrl": "https://www.instagram.com/outlawtattootemecula/",
+    "facebookUrl": "https://www.facebook.com/outlawtattootemecula",
+    "mapQuery": "27470 Jefferson Ave Ste 4 Temecula CA 92590",
+    "formIntro": "Tell us about your idea and we'll match you with the right artist. Reference photos welcome — upload them below."
+  },
+  "instagramCta": {
+    "title": "Follow Our Work",
+    "body": "See fresh tattoos, flash drops, and shop events on Instagram.",
+    "handle": "@outlawtattootemecula",
+    "url": "https://www.instagram.com/outlawtattootemecula/"
+  },
+  "footerBlurb": "Temecula's destination for custom tattoos and professional body piercing. Ink without rules."
+}

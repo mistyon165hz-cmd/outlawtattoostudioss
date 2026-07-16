@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio | Outlaw Tattoo Studios</title>
+<link rel="stylesheet" href="../style.css"></head>
+<body style="background:#000; display:flex; align-items:center; justify-content:center; min-height:100vh;">
+
+<a href="javascript:history.back()" class="btn btn-outline" style="position:fixed; top:20px; left:20px; z-index:10;">&larr; Back</a>
+
+<img id="viewerImage" style="max-width:95vw; max-height:90vh; border-radius:12px; box-shadow:0 0 40px rgba(230,57,70,0.5);" alt="Portfolio image">
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const imgSrc = params.get('img');
+if (imgSrc && !imgSrc.includes('..') && !imgSrc.startsWith('http')) {
+  document.getElementById('viewerImage').src = imgSrc;
+} else if (imgSrc && imgSrc.startsWith('../images/')) {
+  document.getElementById('viewerImage').src = imgSrc;
+} else {
+  document.getElementById('viewerImage').alt = 'Image not found';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "outlaw-tattoo-studios",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Outlaw Tattoo Studios — public website + Outlaw OS founder portal",
+  "scripts": {
+    "build": "node scripts/build-vercel.mjs",
+    "dev:site": "npx serve . -p 3456",
+    "dev:portal": "cd outlaw-os && npm run dev"
+  }
+}

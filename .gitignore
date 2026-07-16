@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+outlaw-os/dist/
+portal/
+public/
+*.tsbuildinfo
+
+# Environment secrets — never commit
+.env
+.env.local
+.env.*.local
+outlaw-os/.env
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+
+# Temp / extracted files
+_spec/
+_spec.zip
+
+# Old duplicate folder (optional legacy copy)
+OutLawTattoo/
+.vercel
+.env*
