@@ -84,9 +84,9 @@ Outlaw OS lives in the `outlaw-os/` folder. Deploy it as its own Vercel project 
 
 | Name | Value |
 |------|--------|
-| `VITE_SUPABASE_URL` | `https://pijqxvgzfm.supabase.co` |
+| `VITE_SUPABASE_URL` | `https://pijqxvgzfmgzttxywcle.supabase.co` |
 | `VITE_SUPABASE_ANON_KEY` | your anon key |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | your publishable key (optional) |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | optional fallback if anon key is not set |
 
 Do **not** add `SUPABASE_SERVICE_ROLE_KEY` to Vercel — it is server-only and not needed for this frontend app.
 

@@ -14,7 +14,7 @@ export default defineConfig(({ mode }) => ({
     proxy: {
       // Portal login creation uses the production serverless API locally
       '/api': {
-        target: 'https://outlawtattoostudios.vercel.app',
+        target: 'https://outlawtattoostudioss-main.vercel.app',
         changeOrigin: true,
         secure: true,
       },

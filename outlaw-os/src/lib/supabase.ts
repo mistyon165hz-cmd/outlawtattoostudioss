@@ -1,9 +1,9 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { resolveSupabaseCredentials } from './supabasePublicDefaults';
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+const { url, anonKey } = resolveSupabaseCredentials(import.meta.env);
 
-/** Null when env vars are absent — the app then runs in demo mode with sample data. */
+/** Null only when credentials cannot be resolved — otherwise connects to Supabase. */
 export const supabase: SupabaseClient | null =
   url && anonKey ? createClient(url, anonKey) : null;
 
