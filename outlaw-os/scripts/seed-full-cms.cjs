@@ -33,6 +33,10 @@ const homepage = JSON.parse(
   fs.readFileSync(path.join(__dirname, 'homepage-seed.json'), 'utf8')
 );
 
+const artistsSeed = JSON.parse(
+  fs.readFileSync(path.join(__dirname, 'artists-roster-seed.json'), 'utf8')
+);
+
 const sections = {
   branding,
   homepage,
@@ -61,10 +65,7 @@ const sections = {
       { title: 'Walk-in Wednesdays', detail: 'Come by for available flash and smaller pieces when artists are free.', price: 'Varies' },
     ],
   },
-  artists: {
-    intro: 'Six talented artists, each with their own style and specialty.',
-    featured: ['Brandon', 'Erick', 'Chuck', 'Brooklyn', 'Danie', 'Joss', 'Bella', 'Devyn'],
-  },
+  artists: artistsSeed,
   piercing: {
     piercer: 'Devyn',
     phone: '(951) 605-3523',

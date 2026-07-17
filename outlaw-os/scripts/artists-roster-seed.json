@@ -1,0 +1,105 @@
+{
+  "intro": "Six talented artists, each with their own style. Click any card to learn more and book.",
+  "featured": ["Brandon", "Erick", "Chuck", "Brooklyn", "Danie", "Joss"],
+  "roster": [
+    {
+      "id": "artist-brandon",
+      "name": "Brandon Fuller",
+      "role": "Owner • Tattoo Artist",
+      "phone": "(951) 412-8517",
+      "bio": "Brandon has been tattooing professionally for more than 16 years, starting young, learning through a dedicated apprenticeship, and going on to build and lead respected shops of his own. His path blends years of hands-on experience, shop ownership, and a love for creating tattoos that feel custom, bold, and built to last.\n\nHe is known for being a well-rounded artist with a strong eye for black and gray realism, cover-ups, lettering, custom color work, comic-inspired designs, horror pieces, and larger concepts that need thoughtful planning.",
+      "image": "images/Brandon.png",
+      "photos": [
+        "images/brandon0.jpeg",
+        "images/brandon1.jpeg",
+        "images/brandon2.png",
+        "images/brandon3.jpeg",
+        "images/brandon4.jpeg",
+        "images/brandon5.jpeg",
+        "images/brandon6.jpeg"
+      ],
+      "href": "artisthtml/brandon.html",
+      "showOnHome": true
+    },
+    {
+      "id": "artist-erick",
+      "name": "Erick Flores",
+      "role": "Tattoo Artist",
+      "phone": "(714) 600-7934",
+      "bio": "Erick brings a fresh, creative energy to every piece he tattoos. Known for clean linework and bold custom designs, he works closely with clients to turn their ideas into tattoos they'll be proud to wear. Follow his Instagram for the latest work and flash availability.",
+      "image": "images/Erick.jpeg",
+      "photos": ["images/erick1.jpeg", "images/erick2.jpeg", "images/erick3.jpeg"],
+      "href": "artisthtml/erick.html",
+      "showOnHome": true
+    },
+    {
+      "id": "artist-charlie",
+      "name": "Chuck Edwards",
+      "role": "Tattoo Artist",
+      "phone": "(619) 587-1750",
+      "bio": "Chuck is a versatile tattoo artist with a passion for creating unique, custom pieces. From detailed linework to bold traditional styles, he brings creativity and precision to every session. Check out his Instagram for recent work and booking availability.",
+      "image": "images/Charlie.png",
+      "photos": [
+        "images/charlie1.jpeg",
+        "images/charlie2.jpeg",
+        "images/charlie3.jpeg",
+        "images/charlie4.jpeg",
+        "images/charlie5.jpeg",
+        "images/charlie6.jpeg"
+      ],
+      "href": "artisthtml/charlie.html",
+      "showOnHome": true
+    },
+    {
+      "id": "artist-danie",
+      "name": "Danie",
+      "role": "Tattoo Artist",
+      "phone": "(951) 291-1811",
+      "bio": "Danie specializes in creative custom tattoo work with a focus on clean execution and client collaboration. Whether you're looking for something small and delicate or a larger custom piece, Danie takes the time to make sure every tattoo is personal and well-crafted.",
+      "image": "images/danie.png",
+      "photos": [
+        "images/danie1.jpeg",
+        "images/danie2.jpeg",
+        "images/danie3.jpeg",
+        "images/danie4.jpeg",
+        "images/danie5.jpeg",
+        "images/danie6.jpeg"
+      ],
+      "href": "artisthtml/danie.html",
+      "showOnHome": false
+    },
+    {
+      "id": "artist-brooklyn",
+      "name": "Brooklyn",
+      "role": "Tattoo Artist",
+      "phone": "(951) 837-3530",
+      "bio": "Brooklyn brings an artistic eye and attention to detail to every tattoo. With a style that blends creativity and technical skill, she works with clients to create pieces that are both beautiful and meaningful. Follow her on Instagram for the latest work.",
+      "image": "images/brooklyn.jpeg",
+      "photos": [
+        "images/brook1.jpeg",
+        "images/brook2.jpeg",
+        "images/brook3.jpeg",
+        "images/brook4.jpeg"
+      ],
+      "href": "artisthtml/brooklyn.html",
+      "showOnHome": false
+    },
+    {
+      "id": "artist-joss",
+      "name": "Joss Miller",
+      "role": "Tattoo Artist",
+      "phone": "(951) 497-1065",
+      "bio": "Joss is a talented tattoo artist known for thoughtful custom designs and a relaxed, professional approach. From first tattoos to larger projects, Joss makes sure every client feels comfortable and leaves with work they're excited about.",
+      "image": "images/joss.jpeg",
+      "photos": [
+        "images/joss1.jpeg",
+        "images/joss2.jpeg",
+        "images/joss3.jpeg",
+        "images/joss4.jpeg",
+        "images/joss5.jpeg"
+      ],
+      "href": "artisthtml/joss.html",
+      "showOnHome": false
+    }
+  ]
+}

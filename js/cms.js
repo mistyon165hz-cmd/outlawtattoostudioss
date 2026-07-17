@@ -481,11 +481,64 @@
     }
   }
 
+  var canonicalArtists = [
+    {
+      id: 'artist-erick',
+      name: 'Erick Flores',
+      role: 'Tattoo Artist',
+      phone: '(714) 600-7934',
+      bio: "Erick brings a fresh, creative energy to every piece he tattoos. Known for clean linework and bold custom designs, he works closely with clients to turn their ideas into tattoos they'll be proud to wear. Follow his Instagram for the latest work and flash availability.",
+      image: 'images/Erick.jpeg',
+      photos: ['images/erick1.jpeg', 'images/erick2.jpeg', 'images/erick3.jpeg'],
+      href: 'artisthtml/erick.html',
+      showOnHome: true,
+    },
+  ];
+
+  function normalizeArtistName(name) {
+    return String(name || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  }
+
+  function isChrisArtist(artist) {
+    var name = normalizeArtistName(artist && artist.name);
+    var href = String((artist && artist.href) || '').toLowerCase();
+    var id = String((artist && artist.id) || '').toLowerCase();
+    return name === 'chris' || href.indexOf('chris.html') !== -1 || id === 'artist-chris';
+  }
+
+  function artistsMatch(a, b) {
+    if (a.id && b.id && a.id === b.id) return true;
+    if (a.href && b.href && a.href === b.href) return true;
+    var an = normalizeArtistName(a.name);
+    var bn = normalizeArtistName(b.name);
+    return an && bn && (an === bn || an.indexOf(bn) !== -1 || bn.indexOf(an) !== -1);
+  }
+
+  function repairArtistsRoster(roster) {
+    var list = Array.isArray(roster) ? roster.slice() : [];
+    list = list.filter(function (artist) {
+      return !isChrisArtist(artist);
+    });
+    canonicalArtists.forEach(function (def) {
+      if (!list.some(function (artist) { return artistsMatch(artist, def); })) {
+        var brandonIdx = list.findIndex(function (artist) {
+          return artist.id === 'artist-brandon' || normalizeArtistName(artist.name).indexOf('brandon') !== -1;
+        });
+        if (brandonIdx >= 0) list.splice(brandonIdx + 1, 0, def);
+        else list.push(def);
+      }
+    });
+    return list;
+  }
+
   function applyArtists(a) {
     if (!a) return;
     setText('[data-cms="artists-page-intro"]', a.intro);
 
-    var roster = Array.isArray(a.roster) ? a.roster : [];
+    var roster = repairArtistsRoster(Array.isArray(a.roster) ? a.roster : []);
     if (roster.length) {
       document.querySelectorAll('[data-cms="artists-grid"]').forEach(function (grid) {
         var scope = grid.getAttribute('data-artists-scope') || 'all';
