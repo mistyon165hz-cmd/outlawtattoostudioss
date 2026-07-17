@@ -50,10 +50,22 @@ In Supabase → **Authentication → URL Configuration**, add:
 - **Site URL:** `https://outlawtattoostudioss-main.vercel.app/portal/`
 - **Redirect URLs:** `https://outlawtattoostudioss-main.vercel.app/portal/**`
 
-Promote your account to founder (SQL Editor):
+Promote your account to founder (SQL Editor) — required if you signed up before migrations or lack a portal_users row:
 
 ```sql
+-- Replace with your auth email
+update public.profiles set role = 'founder' where email = 'you@example.com';
+
+-- Or by user id from Authentication → Users
 update public.profiles set role = 'founder' where id = 'YOUR-AUTH-USER-UUID';
+
+-- Ensure portal_users is linked (run migrate-portal-login-link.sql for automatic linking at login)
+update public.portal_users
+set auth_user_id = (select id from auth.users where lower(email) = lower('you@example.com')),
+    role = 'founder',
+    roles = array['founder']::text[],
+    is_active = true
+where lower(email) = lower('you@example.com');
 ```
 
 ## Supabase database setup
@@ -66,11 +78,12 @@ Run in the Supabase SQL Editor **in order** (all files under `outlaw-os/supabase
 4. `migrate-multi-roles.sql` — `roles[]` on portal_users
 5. `migrate-portal-roles.sql` — custom portal roles
 6. `migrate-portal-access.sql` — module-scoped RLS for non-founders
-7. `migrate-portal-users-roles-trigger.sql` — normalize roles on insert
-8. `migrate-public-artist-presence.sql` — `public_artist_presence()` for marketing site
-9. `migrate-live-messaging.sql` — Realtime publications
-10. `migrate-shop-modules.sql` — consultations, messages, waivers, etc.
-11. Remaining migrations as needed (`migrate-fix-*.sql`, `migrate-show-on-site.sql`, …)
+7. `migrate-portal-login-link.sql` — self-link portal_users at login (fixes access denied after valid sign-in)
+8. `migrate-portal-users-roles-trigger.sql` — normalize roles on insert
+9. `migrate-public-artist-presence.sql` — `public_artist_presence()` for marketing site
+10. `migrate-live-messaging.sql` — Realtime publications
+11. `migrate-shop-modules.sql` — consultations, messages, waivers, etc.
+12. Remaining migrations as needed (`migrate-fix-*.sql`, `migrate-show-on-site.sql`, …)
 
 Safe to re-run migrations marked “safe to re-run” in their headers.
 

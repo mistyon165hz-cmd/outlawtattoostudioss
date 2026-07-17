@@ -74,7 +74,13 @@ function passwordRedirectUrl() {
   return `${base}${path}`;
 }
 
-async function loadPortalAccess(userId: string, email: string, profileRole?: string | null) {
+type PortalAccessResult = {
+  linked: boolean;
+  access: ReturnType<typeof resolveAccess>;
+  displayName?: string;
+};
+
+async function loadPortalAccess(userId: string, email: string, profileRole?: string | null): Promise<PortalAccessResult> {
   if (!supabase) {
     return {
       linked: true,
@@ -82,6 +88,48 @@ async function loadPortalAccess(userId: string, email: string, profileRole?: str
         roles: ['founder'],
         permissions: emptyPermissions(true),
         profileIsFounder: true,
+      }),
+    };
+  }
+
+  const { data: rpcData, error: rpcError } = await supabase.rpc('resolve_portal_access');
+  if (!rpcError && rpcData && typeof rpcData === 'object') {
+    const payload = rpcData as {
+      linked?: boolean;
+      name?: string;
+      role?: string;
+      roles?: string[];
+      permissions?: PermissionMap;
+      profile_role?: string;
+    };
+    const effectiveProfileRole = payload.profile_role ?? profileRole;
+    if (payload.linked) {
+      return {
+        linked: true,
+        access: resolveAccess({
+          roles: normalizePortalRoles(payload.roles?.length ? payload.roles : payload.role),
+          permissions: normalizePermissions(payload.permissions),
+          profileIsFounder: effectiveProfileRole === 'founder',
+        }),
+        displayName: payload.name,
+      };
+    }
+    if (effectiveProfileRole === 'founder') {
+      return {
+        linked: true,
+        access: resolveAccess({
+          roles: ['founder'],
+          permissions: emptyPermissions(true),
+          profileIsFounder: true,
+        }),
+      };
+    }
+    return {
+      linked: false,
+      access: resolveAccess({
+        roles: ['client'],
+        permissions: emptyPermissions(false),
+        profileIsFounder: false,
       }),
     };
   }
@@ -100,9 +148,6 @@ async function loadPortalAccess(userId: string, email: string, profileRole?: str
       .eq('email', email.toLowerCase())
       .maybeSingle();
     row = byEmail;
-    if (byEmail?.id) {
-      await supabase.from('portal_users').update({ auth_user_id: userId }).eq('id', byEmail.id);
-    }
   }
 
   if (row && row.is_active !== false) {
@@ -273,13 +318,54 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (isDemoMode) return 'Supabase is not configured. Use demo mode or add credentials to .env.';
     clearDemoSession();
     try {
-      const { error } = await supabase!.auth.signInWithPassword({ email, password });
+      const { data, error } = await supabase!.auth.signInWithPassword({ email, password });
       if (error) {
         if (/failed to fetch|networkerror|fetch/i.test(error.message)) {
           return 'Cannot reach Supabase. Check VITE_SUPABASE_URL and that your project is online.';
         }
+        if (/invalid login credentials|invalid email or password/i.test(error.message)) {
+          return 'Invalid email or password. If this is your first login, ask a founder to create your portal login under Users & Roles.';
+        }
         return error.message;
       }
+
+      const sessionUser = data.session?.user ?? data.user;
+      if (!sessionUser) return 'Sign-in succeeded but no session was returned. Try again.';
+
+      const { data: profileRow } = await supabase!
+        .from('profiles')
+        .select('full_name, role')
+        .eq('id', sessionUser.id)
+        .maybeSingle();
+
+      const loaded = await loadPortalAccess(
+        sessionUser.id,
+        sessionUser.email ?? email,
+        profileRow?.role,
+      );
+
+      if (!loaded.linked) {
+        await supabase!.auth.signOut();
+        return 'Access denied — your account is not linked to a portal role yet. Ask a founder to add you under Users & Roles, or run migrate-portal-login-link.sql in Supabase.';
+      }
+
+      const account = loadAccountProfile(sessionUser.email ?? email);
+      if (!account.name || account.name === 'Brandon Fuller') {
+        if (profileRow?.full_name) {
+          saveAccountProfile({ ...account, name: profileRow.full_name, email: sessionUser.email ?? email });
+        }
+      }
+
+      applyAccess(
+        buildUser(
+          sessionUser.id,
+          sessionUser.email ?? email,
+          loaded.displayName || profileRow?.full_name || undefined,
+          portalBrandTitle(loaded.access.roles).replace(/ Portal$/i, ''),
+        ),
+        loaded.access,
+        loaded.linked,
+      );
       resetDashboardEntrance();
       return null;
     } catch (err) {
