@@ -398,10 +398,12 @@
   }
 
   function artistCardHtml(a) {
+    /* Do not use .reveal — CMS replaces the grid after IntersectionObserver runs,
+       which left artist cards stuck at opacity:0 on the live site. */
     return (
       '<a href="' +
       escapeAttr(a.href || 'index.html#contact') +
-      '" class="artist-card reveal" data-artist-name="' +
+      '" class="artist-card" data-artist-name="' +
       escapeAttr(a.name || '') +
       '">' +
       '<div class="artist-card-img"><img src="' +
