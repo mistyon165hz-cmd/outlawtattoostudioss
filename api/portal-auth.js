@@ -100,11 +100,17 @@ module.exports = async function handler(req, res) {
 
   const base = (process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || '').replace(/\/$/, '');
   const anonKey = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || '';
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY || '';
 
   if (!base || !anonKey || !serviceKey) {
+    const missing = [];
+    if (!base) missing.push('VITE_SUPABASE_URL (or SUPABASE_URL)');
+    if (!anonKey) missing.push('VITE_SUPABASE_ANON_KEY (or SUPABASE_ANON_KEY)');
+    if (!serviceKey) missing.push('SUPABASE_SERVICE_ROLE_KEY');
     return json(res, 500, {
-      error: 'Server login setup is not configured. Add SUPABASE_SERVICE_ROLE_KEY on Vercel.',
+      error: `Server login setup is not configured. Missing on Vercel: ${missing.join(', ')}.`,
+      missing,
+      vercelEnv: process.env.VERCEL_ENV || null,
     });
   }
 
