@@ -1,6 +1,6 @@
 /**
- * Live artist status on public artist cards (home + artists page).
- * Matches portal presence by artist name.
+ * Live status on public artist cards + piercer profile.
+ * Matches portal presence by name (artists, founders, piercers).
  */
 (function () {
   var cfg = window.OUTLAW_CMS;
@@ -24,14 +24,41 @@
     return { text: 'Live now', cls: 'is-online' };
   }
 
-  function ensureBadge(card) {
+  function matchRow(cardName, rows) {
+    var list = rows || [];
+    var full = normalize(cardName);
+    var first = firstToken(cardName);
+    if (!full) return null;
+    var exact = list.find(function (r) {
+      return normalize(r.name) === full;
+    });
+    if (exact) return exact;
+    return (
+      list.find(function (r) {
+        var n = normalize(r.name);
+        return n.indexOf(first) !== -1 || full.indexOf(firstToken(r.name)) !== -1;
+      }) || null
+    );
+  }
+
+  function paintBadge(badge, row, extraClass) {
+    if (!badge) return;
+    var labelEl = badge.querySelector('.artist-live-label');
+    var info = labelFor(row);
+    badge.className = 'artist-live-status ' + (extraClass ? extraClass + ' ' : '') + info.cls;
+    if (labelEl) labelEl.textContent = info.text;
+    else badge.textContent = info.text;
+  }
+
+  function ensureArtistBadge(card) {
     var body = card.querySelector('.artist-card-body');
     if (!body) return null;
     var badge = body.querySelector('.artist-live-status');
     if (!badge) {
       badge = document.createElement('p');
       badge.className = 'artist-live-status is-offline';
-      badge.innerHTML = '<span class="artist-live-dot" aria-hidden="true"></span><span class="artist-live-label">Checking…</span>';
+      badge.innerHTML =
+        '<span class="artist-live-dot" aria-hidden="true"></span><span class="artist-live-label">Checking…</span>';
       var role = body.querySelector('.role');
       if (role && role.nextSibling) body.insertBefore(badge, role.nextSibling);
       else body.appendChild(badge);
@@ -39,33 +66,53 @@
     return badge;
   }
 
-  function matchRow(cardName, rows) {
-    var full = normalize(cardName);
-    var first = firstToken(cardName);
-    if (!full) return null;
-    var exact = rows.find(function (r) { return normalize(r.name) === full; });
-    if (exact) return exact;
-    return rows.find(function (r) {
-      var n = normalize(r.name);
-      return n.indexOf(first) !== -1 || full.indexOf(firstToken(r.name)) !== -1;
-    }) || null;
+  function ensurePiercerBadge(root) {
+    if (!root) return null;
+    var badge = root.querySelector('.piercer-live-status, .artist-live-status');
+    if (!badge) {
+      badge = document.createElement('p');
+      badge.className = 'artist-live-status piercer-live-status is-offline';
+      badge.innerHTML =
+        '<span class="artist-live-dot" aria-hidden="true"></span><span class="artist-live-label">Checking…</span>';
+      var subtitle = root.querySelector('.subtitle');
+      if (subtitle) subtitle.insertAdjacentElement('afterend', badge);
+      else {
+        var heading = root.querySelector('h2, [data-cms="piercing-name"]');
+        if (heading) heading.insertAdjacentElement('afterend', badge);
+        else root.prepend(badge);
+      }
+    }
+    return badge;
   }
 
-  function apply(rows) {
+  function applyArtists(rows) {
     document.querySelectorAll('.artist-card').forEach(function (card) {
       var name =
         card.getAttribute('data-artist-name') ||
         (card.querySelector('h3') && card.querySelector('h3').textContent) ||
         '';
-      var badge = ensureBadge(card);
-      if (!badge) return;
-      var labelEl = badge.querySelector('.artist-live-label');
-      var row = matchRow(name, rows || []);
-      var info = labelFor(row);
-      badge.className = 'artist-live-status ' + info.cls;
-      if (labelEl) labelEl.textContent = info.text;
-      else badge.textContent = info.text;
+      paintBadge(ensureArtistBadge(card), matchRow(name, rows));
     });
+  }
+
+  function applyPiercer(rows) {
+    var roots = document.querySelectorAll('.piercer-info, [data-piercer-live]');
+    if (!roots.length) return;
+    roots.forEach(function (root) {
+      var nameEl = root.querySelector('[data-cms="piercing-name"]');
+      var name =
+        root.getAttribute('data-piercer-name') ||
+        (nameEl && nameEl.textContent) ||
+        (root.querySelector('h2') && root.querySelector('h2').textContent) ||
+        '';
+      paintBadge(ensurePiercerBadge(root), matchRow(name, rows), 'piercer-live-status');
+    });
+  }
+
+  function apply(rows) {
+    var list = Array.isArray(rows) ? rows : [];
+    applyArtists(list);
+    applyPiercer(list);
   }
 
   async function refresh() {
@@ -83,7 +130,7 @@
       var rows = await res.json();
       apply(Array.isArray(rows) ? rows : []);
     } catch (err) {
-      console.warn('[Outlaw] Artist presence unavailable', err);
+      console.warn('[Outlaw] Live presence unavailable', err);
       apply([]);
     }
   }
@@ -92,6 +139,7 @@
     refresh();
     setInterval(refresh, 20000);
     window.addEventListener('outlaw:artists-rendered', refresh);
+    window.addEventListener('outlaw:piercing-rendered', refresh);
   }
 
   if (document.readyState === 'loading') {

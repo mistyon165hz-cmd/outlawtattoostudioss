@@ -200,7 +200,13 @@ export function UsersPage() {
       setOpen(false);
       reload();
     } catch (e) {
-      setSaveError(e instanceof Error ? e.message : 'Save failed');
+      const msg =
+        e instanceof Error
+          ? e.message
+          : typeof e === 'object' && e && 'message' in e
+            ? String((e as { message: unknown }).message)
+            : 'Save failed';
+      setSaveError(msg || 'Save failed');
     } finally {
       setSaving(false);
     }
@@ -268,7 +274,7 @@ export function UsersPage() {
       reloadRoles();
       reload();
     } catch (e) {
-      setRoleError(e instanceof Error ? e.message : 'Could not save role');
+      setRoleError(e instanceof Error ? e.message : typeof e === 'object' && e && 'message' in e ? String((e as { message: unknown }).message) : 'Could not save role');
     }
   };
 

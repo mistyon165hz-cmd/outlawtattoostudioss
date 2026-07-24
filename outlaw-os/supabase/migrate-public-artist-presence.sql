@@ -1,4 +1,4 @@
--- Public artist live status for the marketing site (no emails / ids exposed)
+-- Include piercers in public live status (marketing site)
 
 create or replace function public.public_artist_presence()
 returns table (
@@ -25,8 +25,8 @@ as $$
   left join public.user_presence pr on pr.user_id = pu.auth_user_id
   where pu.is_active = true
     and (
-      pu.role in ('artist', 'founder')
-      or coalesce(pu.roles, '{}'::text[]) && array['artist', 'founder']::text[]
+      pu.role in ('artist', 'founder', 'piercer')
+      or coalesce(pu.roles, '{}'::text[]) && array['artist', 'founder', 'piercer']::text[]
     );
 $$;
 

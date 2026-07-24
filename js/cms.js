@@ -704,10 +704,12 @@
       return item && (item.q || item.a);
     });
     if (!items.length) return;
+    /* Do not use .reveal here — CMS replaces nodes after IntersectionObserver runs,
+       which left FAQ items stuck at opacity:0 on the live site. */
     list.innerHTML = items
       .map(function (item) {
         return (
-          '<div class="faq-item reveal">' +
+          '<div class="faq-item">' +
           '<button type="button" class="faq-question" aria-expanded="false">' +
           escapeHtml(item.q || '') +
           '</button>' +
@@ -739,6 +741,9 @@
     setText('[data-cms="piercing-phone"]', p.phone);
     setText('[data-cms="piercing-intro"]', p.intro);
     setText('[data-cms="piercing-aftercare"]', p.aftercare);
+    var root = document.querySelector('[data-piercer-live], .piercer-info');
+    if (root && p.piercer) root.setAttribute('data-piercer-name', p.piercer);
+    window.dispatchEvent(new CustomEvent('outlaw:piercing-rendered'));
   }
 
   if (document.readyState === 'loading') {

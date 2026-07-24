@@ -593,16 +593,17 @@ export const defaultServices = {
 };
 
 export const defaultFaq = [
-  { q: 'Do I need to make an appointment?', a: 'Although we do make appointments, walk-ins are always welcome when artists are available.' },
-  { q: 'Is a deposit required?', a: 'Yes, deposits are required for all appointments. Deposit requirements vary based on artist and procedure.' },
-  { q: 'Are children allowed?', a: 'Children are always welcome. We do have a small play area; however, we ask that children are watched at all times and distractions are kept to a minimum.' },
-  { q: 'What forms of payment do you accept?', a: 'We accept Visa, Mastercard, Discover, Apple Pay, and Google Pay.' },
-  { q: 'How do I book a consultation?', a: 'Fill out the Book a Consultation form on our home page — no account needed. Requests go straight to the studio portal. You can also call (951) 587-9713, message your artist on Instagram, or sign in at /portal if you already have a client account.' },
-  { q: 'Is there an age requirement?', a: 'You must be at least 18 years old with a valid ID to get tattooed at Outlaw Tattoo Studios. We do not tattoo minors, even with parental consent.' },
-  { q: 'What should I bring to my appointment?', a: "Bring a valid ID, any reference photos you have, and make sure you've eaten and are well-hydrated. Wear comfortable clothing that gives easy access to the area being tattooed." },
-  { q: 'How should I prepare for my tattoo?', a: "Avoid alcohol or blood thinners 24 hours before your appointment, get a good night's sleep, and don't arrive sunburned on the area you want tattooed." },
-  { q: 'How do I take care of my new tattoo?', a: 'Your artist will go over aftercare with you before you leave. In general, gently wash the area, keep it clean and lightly moisturized, and avoid soaking, scratching, or sun exposure while it heals.' },
-  { q: 'How much will my tattoo cost?', a: 'Every artist sets their own rates based on size, placement, and detail. Ask your artist directly or book a consultation for an estimate — we don’t publish studio-wide pricing.' },
+  { q: 'Do I need to make an appointment?', a: 'Appointments are recommended, especially for custom work — but walk-ins are always welcome when an artist is available.' },
+  { q: 'Do you take walk-ins?', a: 'Yes. Walk-ins are welcome based on artist availability. For bigger pieces or a specific artist, booking ahead is the move.' },
+  { q: 'Is a deposit required?', a: 'Yes — deposits are required for all appointments. The amount depends on the artist and the piece. Deposits go toward your session.' },
+  { q: 'Is there an age requirement?', a: 'You must be 18+ with a valid ID to get tattooed. We do not tattoo minors — no exceptions, even with a parent present.' },
+  { q: 'How do I book a consultation?', a: 'Fill out the Book a Consultation form on our home page — no account needed. You can also call (951) 587-9713 or message your artist on Instagram.' },
+  { q: 'What should I bring to my appointment?', a: 'Bring a valid ID, any reference photos, and wear clothes that give easy access to the area being tattooed. Eat beforehand and show up hydrated.' },
+  { q: 'How should I prepare for my tattoo?', a: 'Skip alcohol and blood thinners for 24 hours before your appointment, get solid sleep, and don’t arrive sunburned on the spot you want inked.' },
+  { q: 'How do I take care of my new tattoo?', a: 'Your artist will walk you through aftercare before you leave. Keep it clean, lightly moisturized, and away from soaking, scratching, and sun while it heals.' },
+  { q: 'What forms of payment do you accept?', a: 'We accept Visa, Mastercard, Discover, Apple Pay, Google Pay, and cash. Cash is always welcome — ATM on site.' },
+  { q: 'Are children allowed in the shop?', a: 'Kids are welcome, and we have a small play area — just keep them supervised and distractions to a minimum while artists are working.' },
+  { q: 'How much will my tattoo cost?', a: 'Every artist sets their own rates based on size, placement, and detail. Ask your artist or book a consultation for an estimate — we don’t publish studio-wide pricing.' },
 ];
 
 export const defaultEvents = [

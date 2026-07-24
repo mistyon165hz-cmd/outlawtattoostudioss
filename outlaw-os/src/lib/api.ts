@@ -66,18 +66,18 @@ async function fromTable<T>(table: string): Promise<T[]> {
 
 async function insertRow<T>(table: string, row: T): Promise<T> {
   const { data, error } = await supabase!.from(table).insert(row as never).select().single();
-  if (error) throw error;
+  if (error) throw new Error(error.message || 'Insert failed');
   return data as T;
 }
 
 async function updateRow<T>(table: string, id: string, patch: Partial<T>): Promise<void> {
   const { error } = await supabase!.from(table).update(patch as never).eq('id', id);
-  if (error) throw error;
+  if (error) throw new Error(error.message || 'Update failed');
 }
 
 async function deleteRow(table: string, id: string): Promise<void> {
   const { error } = await supabase!.from(table).delete().eq('id', id);
-  if (error) throw error;
+  if (error) throw new Error(error.message || 'Delete failed');
 }
 
 function customerName(id?: string) {
@@ -502,7 +502,9 @@ async function ensureStaffForPortalUser(
       demoInsert('staff', row);
       pushActivity(`Added staff member ${row.name}`, 'staff');
     } else {
-      await insertRow('staff', row);
+      // Live `staff` table has no `color` column — strip before insert
+      const { color: _color, ...dbRow } = row;
+      await insertRow('staff', dbRow as Staff);
     }
     staffId = row.id;
   }
@@ -835,7 +837,8 @@ export const api = {
       pushActivity(`Added staff member ${row.name}`, 'staff');
       return row;
     }
-    return insertRow('staff', row);
+    const { color: _color, ...dbRow } = row;
+    return insertRow('staff', dbRow as Staff);
   },
 
   updateStaff: async (id: string, patch: Partial<Staff>): Promise<void> => {
@@ -843,7 +846,8 @@ export const api = {
       demoUpdate('staff', id, patch);
       return;
     }
-    await updateRow('staff', id, patch);
+    const { color: _color, ...dbPatch } = patch;
+    await updateRow('staff', id, dbPatch);
   },
 
   deleteStaff: async (id: string): Promise<void> => {
@@ -1406,7 +1410,34 @@ export const api = {
       pushActivity(`Updated portal user`, 'users');
       return;
     }
-    await updateRow('portal_users', id, next);
+    const dbPatch: Record<string, unknown> = {};
+    const allow = [
+      'name',
+      'email',
+      'phone',
+      'role',
+      'roles',
+      'color',
+      'is_active',
+      'permissions',
+      'staff_id',
+      'customer_id',
+      'notes',
+      'auth_user_id',
+      'show_on_site',
+    ] as const;
+    for (const key of allow) {
+      if (key in next && (next as Record<string, unknown>)[key] !== undefined) {
+        let val = (next as Record<string, unknown>)[key];
+        if ((key === 'staff_id' || key === 'customer_id' || key === 'auth_user_id') && val === '') val = null;
+        dbPatch[key] = val;
+      }
+    }
+    if (Array.isArray(next.roles) && next.roles.length) {
+      dbPatch.roles = next.roles;
+      dbPatch.role = primaryRole(normalizePortalRoles(next.roles));
+    }
+    await updateRow('portal_users', id, dbPatch);
     if (password?.trim()) {
       const email = String(next.email || '').trim().toLowerCase();
       if (!email) throw new Error('Email is required to set a portal password');

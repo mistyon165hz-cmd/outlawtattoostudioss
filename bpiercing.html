@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <script src="js/cms-config.js"></script>
 <script src="js/cms.js" defer></script>
+<script src="js/artist-presence.js" defer></script>
 </head>
 <body>
 
@@ -46,15 +47,16 @@
     <div class="piercer-photo">
       <img src="images/Dev.png" alt="Devyn, body piercer at Outlaw Tattoo Studios" loading="lazy">
     </div>
-    <div class="piercer-info">
-      <h2>Devyn</h2>
+    <div class="piercer-info" data-piercer-live data-piercer-name="Devyn">
+      <h2 data-cms="piercing-name">Devyn</h2>
       <p class="subtitle">Professional Body Piercer</p>
-      <p>After stretching his earlobes for the first time at age 12, Devyn was hooked on the art of body piercing. He found body piercing a way of self-expression and went on to have fun with dying his hair crazy colors. Devyn was so pleased with his new self-image and how he felt about himself that he wanted to help others love themselves as well.</p>
+      <p class="artist-live-status piercer-live-status is-offline"><span class="artist-live-dot" aria-hidden="true"></span><span class="artist-live-label">Checking…</span></p>
+      <p data-cms="piercing-intro">After stretching his earlobes for the first time at age 12, Devyn was hooked on the art of body piercing. He found body piercing a way of self-expression and went on to have fun with dying his hair crazy colors. Devyn was so pleased with his new self-image and how he felt about himself that he wanted to help others love themselves as well.</p>
       <p>In 2019, Devyn began working at his first studio. He has worked at several well-known shops before coming to Outlaw Tattoo Studios. He continues perfecting his craft while providing a clean and relaxing experience for every client.</p>
       <p>Whether you want a simple piercing, a complex project, or something exotic — come get your project done by a skilled professional.</p>
       <div class="piercer-contact">
         <p>To set up an appointment, text:</p>
-        <strong>(951) 605-3523</strong>
+        <strong data-cms="piercing-phone">(951) 605-3523</strong>
         <p style="margin-top:12px; font-size:13px; color:var(--text-muted);">Single-use needles &bull; Autoclave sterilization &bull; Implant grade jewelry</p>
       </div>
       <div class="piercer-socials">

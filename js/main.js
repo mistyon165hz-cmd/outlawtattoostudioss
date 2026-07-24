@@ -156,6 +156,7 @@
     if (!question) return;
     const item = question.closest('.faq-item');
     if (!item) return;
+    e.preventDefault();
     const isActive = item.classList.contains('active');
     document.querySelectorAll('.faq-item.active').forEach((open) => {
       if (open !== item) {
