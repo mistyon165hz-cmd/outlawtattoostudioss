@@ -73,14 +73,15 @@
     }
 
     if (b.logoUrl) {
+      var logoSrc = siteAssetUrl(b.logoUrl);
       $all('img.site-logo, [data-cms="logo"]').forEach(function (img) {
-        img.src = b.logoUrl;
+        img.src = logoSrc;
         img.alt = b.siteName || img.alt;
       });
     }
     if (b.faviconUrl) {
       let fav = document.querySelector('link[rel="icon"]');
-      if (fav) fav.href = b.faviconUrl;
+      if (fav) fav.href = siteAssetUrl(b.faviconUrl);
     }
     setText('[data-cms="site-name"]', b.siteName);
     setText('[data-cms="tagline"]', b.tagline);
@@ -406,11 +407,13 @@
       '" class="artist-card" data-artist-name="' +
       escapeAttr(a.name || '') +
       '">' +
-      '<div class="artist-card-img"><img src="' +
-      escapeAttr(a.image || '') +
-      '" alt="' +
-      escapeAttr(a.name || '') +
-      '" loading="lazy"></div>' +
+      (a.image
+        ? '<div class="artist-card-img"><img src="' +
+          escapeAttr(a.image) +
+          '" alt="' +
+          escapeAttr(a.name || '') +
+          '" loading="lazy"></div>'
+        : '<div class="artist-card-img is-blank" aria-hidden="true"></div>') +
       '<div class="artist-card-body">' +
       '<h3>' +
       escapeHtml(a.name || '') +
@@ -425,11 +428,19 @@
     );
   }
 
-  function artistAssetUrl(url) {
+  /** Resolve CMS asset paths so root-relative URLs work from /artisthtml/ pages too. */
+  function siteAssetUrl(url) {
     if (!url) return '';
-    if (/^https?:\/\//i.test(url) || url.startsWith('/') || url.startsWith('../')) return url;
-    if (url.startsWith('images/')) return '../' + url;
+    if (/^https?:\/\//i.test(url) || url.startsWith('data:') || url.startsWith('blob:')) return url;
+    if (url.startsWith('/') || url.startsWith('../')) return url;
+    var dir = String(location.pathname || '/').replace(/\/[^/]*$/, '/');
+    var depth = dir.split('/').filter(Boolean).length;
+    if (depth > 0) return new Array(depth + 1).join('../') + url.replace(/^\.\//, '');
     return url;
+  }
+
+  function artistAssetUrl(url) {
+    return siteAssetUrl(url);
   }
 
   function applyArtistProfilePage(roster) {
@@ -466,9 +477,30 @@
       });
     }
     var profileImg = $('[data-cms="artist-image"]');
-    if (profileImg && artist.image) {
-      profileImg.setAttribute('src', artistAssetUrl(artist.image));
-      profileImg.setAttribute('alt', artist.name || '');
+    if (profileImg) {
+      if (artist.image) {
+        if (profileImg.tagName === 'IMG') {
+          profileImg.setAttribute('src', artistAssetUrl(artist.image));
+          profileImg.setAttribute('alt', artist.name || '');
+          profileImg.classList.remove('is-blank');
+        } else {
+          var img = document.createElement('img');
+          img.className = 'profile-img';
+          img.setAttribute('data-cms', 'artist-image');
+          img.src = artistAssetUrl(artist.image);
+          img.alt = artist.name || '';
+          profileImg.replaceWith(img);
+        }
+      } else if (profileImg.tagName === 'IMG') {
+        var blank = document.createElement('div');
+        blank.className = 'profile-img is-blank';
+        blank.setAttribute('data-cms', 'artist-image');
+        blank.setAttribute('role', 'img');
+        blank.setAttribute('aria-label', 'Photo coming soon');
+        profileImg.replaceWith(blank);
+      } else {
+        profileImg.classList.add('is-blank');
+      }
     }
     var bioWrap = $('[data-cms="artist-bio"]');
     if (bioWrap && artist.bio) {

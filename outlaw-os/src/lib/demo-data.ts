@@ -322,7 +322,7 @@ export const demoSiteContent: SiteContent[] = [
     section: 'artists',
     content: {
       intro: 'Meet our custom tattoo artists.',
-      featured: ['Brandon', 'Erick', 'Charlie', 'Brooklyn', 'Danie', 'Joss', 'Chris'],
+      featured: ['Brandon', 'Erick', 'Charlie', 'Brooklyn', 'Danie', 'Joss', 'Kyus'],
       roster: defaultArtistRoster,
     },
     updated_at: daysAgo(14),

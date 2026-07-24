@@ -447,14 +447,14 @@ export const defaultArtistRoster: ArtistRosterItem[] = [
     showOnHome: true,
   },
   {
-    id: 'artist-chris',
-    name: 'Chris',
+    id: 'artist-kyus',
+    name: 'Kyus',
     role: 'Tattoo Artist',
     phone: '(619) 909-3884',
-    bio: 'Chris is a dedicated tattoo artist at Outlaw Tattoo Studios, focused on delivering quality custom work in a professional studio environment. Contact the shop or call directly to schedule a consultation and discuss your next piece.',
-    image: 'images/Chris.jpeg',
+    bio: 'Kyus is a tattoo artist at Outlaw Tattoo Studios, focused on custom work and clean execution in a professional studio environment. Follow @kyus.tattoos for recent pieces, or call / text to schedule a consultation and talk through your next tattoo.',
+    image: '',
     photos: [],
-    href: 'artisthtml/chris.html',
+    href: 'artisthtml/kyus.html',
     showOnHome: true,
   },
   {
@@ -512,7 +512,7 @@ export const defaultArtistRoster: ArtistRosterItem[] = [
 
 export const defaultArtists = {
   intro: 'Seven talented artists, each with their own style. Click any card to view their portfolio and book.',
-  featured: 'Brandon, Erick, Charlie, Brooklyn, Danie, Joss, Chris',
+  featured: 'Brandon, Erick, Charlie, Brooklyn, Danie, Joss, Kyus',
   roster: defaultArtistRoster,
 };
 
