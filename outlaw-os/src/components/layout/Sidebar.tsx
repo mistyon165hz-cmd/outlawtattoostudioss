@@ -2,7 +2,6 @@ import {
   BarChart3,
   Calendar,
   CalendarClock,
-  ChevronDown,
   ClipboardCheck,
   DollarSign,
   Gift,
@@ -16,9 +15,8 @@ import {
   Shield,
   Star,
   Users,
-  UsersRound,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../../lib/auth';
 import { cn } from '../../lib/cn';
@@ -64,7 +62,6 @@ const NAV_GROUPS: NavGroup[] = [
       { to: '/customers', label: 'Clients', icon: Users, module: 'customers' },
       { to: '/messages', label: 'Messages', icon: MessageSquare, module: 'messages' },
       { to: '/users', label: 'Users & Roles', icon: Shield, module: 'users' },
-      { to: '/staff', label: 'Staff', icon: UsersRound, module: 'staff' },
     ],
   },
   {
@@ -96,32 +93,9 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-const NAV_STATE_KEY = 'outlaw-os-nav-groups-v2';
-
-function loadOpenGroups(): Record<string, boolean> {
-  try {
-    const raw = localStorage.getItem(NAV_STATE_KEY);
-    if (raw) {
-      const saved = JSON.parse(raw) as Record<string, boolean>;
-      // New groups default open; keep any saved collapse choices
-      return Object.fromEntries(
-        NAV_GROUPS.map((g) => [g.id, saved[g.id] !== undefined ? saved[g.id] : true]),
-      );
-    }
-  } catch {
-    /* ignore */
-  }
-  return Object.fromEntries(NAV_GROUPS.map((g) => [g.id, true]));
-}
-
 export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { portalTitle, canView } = useAuth();
   const { unreadMessages } = useLiveFeed();
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(loadOpenGroups);
-
-  useEffect(() => {
-    localStorage.setItem(NAV_STATE_KEY, JSON.stringify(openGroups));
-  }, [openGroups]);
 
   const groups = useMemo(
     () =>
@@ -132,77 +106,63 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
     [canView],
   );
 
-  const toggleGroup = (id: string) => {
-    setOpenGroups((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
   return (
     <>
       {open && <div className="fixed inset-0 z-40 bg-ink/60 backdrop-blur-sm lg:hidden" onClick={onClose} />}
       <aside
         className={cn(
-          'glass fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-white/10 shadow-[inset_-1px_0_0_rgba(255,255,255,0.04)] transition-transform duration-300 lg:static lg:translate-x-0',
+          'glass fixed inset-y-[10px] left-[10px] z-50 flex w-64 shrink-0 flex-col border-r border-white/10 shadow-[inset_-1px_0_0_rgba(255,255,255,0.04)] transition-transform duration-300',
+          'lg:static lg:inset-auto lg:left-auto lg:h-full lg:max-h-full lg:translate-x-0',
           open ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        <div className="border-b border-edge px-5 py-5">
-          <p className="font-tattoo text-2xl leading-none text-white">Outlaw OS</p>
-          <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.25em] text-blood">{portalTitle}</p>
+        <div className="shrink-0 border-b border-edge px-4 py-3">
+          <p className="font-tattoo text-xl leading-none text-white">Outlaw OS</p>
+          <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-blood">{portalTitle}</p>
         </div>
 
-        <nav className="flex-1 space-y-3 overflow-y-auto px-3 py-4">
-          {groups.map((group) => {
-            const expanded = openGroups[group.id] !== false;
-            return (
-              <div key={group.id}>
-                <button
-                  type="button"
-                  onClick={() => toggleGroup(group.id)}
-                  className="mb-1 flex w-full items-center justify-between px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-blood-dark transition-colors hover:text-blood"
-                >
-                  <span className="text-glow-subtle">{group.label}</span>
-                  <ChevronDown
-                    size={14}
-                    className={cn('transition-transform duration-200', expanded ? 'rotate-0' : '-rotate-90')}
-                  />
-                </button>
-                {expanded && (
-                  <div className="space-y-0.5">
-                    {group.items.map(({ to, label, icon: Icon, end, module }) => (
-                      <NavLink
-                        key={to}
-                        to={to}
-                        end={end}
-                        onClick={onClose}
-                        className={({ isActive }) =>
-                          cn(
-                            'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all',
-                            isActive
-                              ? 'border border-edge-accent bg-blood/15 text-blood-bright shadow-glow-sm'
-                              : 'text-muted hover:bg-panel hover:text-smoke',
-                          )
-                        }
-                      >
-                        <Icon size={18} />
-                        <span className="flex-1">{label}</span>
-                        {module === 'messages' && unreadMessages > 0 && (
-                          <span className="rounded-full bg-blood px-1.5 py-0.5 text-[10px] font-bold text-white">
-                            {unreadMessages > 9 ? '9+' : unreadMessages}
-                          </span>
-                        )}
-                      </NavLink>
-                    ))}
-                  </div>
-                )}
+        <nav className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 py-2 lg:overflow-hidden">
+          {groups.map((group) => (
+            <div key={group.id} className="shrink-0">
+              <p className="mb-0.5 px-2.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-blood-dark">
+                {group.label}
+              </p>
+              <div className="space-y-0.5">
+                {group.items.map(({ to, label, icon: Icon, end, module }) => (
+                  <NavLink
+                    key={to}
+                    to={to}
+                    end={end}
+                    onClick={onClose}
+                    className={({ isActive }) =>
+                      cn(
+                        'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-all',
+                        isActive
+                          ? 'border border-edge-accent bg-blood/15 text-blood-bright shadow-glow-sm'
+                          : 'border border-transparent text-muted hover:bg-panel hover:text-smoke',
+                      )
+                    }
+                  >
+                    <Icon size={16} className="shrink-0" />
+                    <span className="flex-1 truncate">{label}</span>
+                    {module === 'messages' && unreadMessages > 0 && (
+                      <span className="rounded-full bg-blood px-1.5 py-0.5 text-[10px] font-bold text-white">
+                        {unreadMessages > 9 ? '9+' : unreadMessages}
+                      </span>
+                    )}
+                  </NavLink>
+                ))}
               </div>
-            );
-          })}
+            </div>
+          ))}
           {!groups.length && (
             <p className="px-3 py-2 text-xs text-dim">No modules assigned to your role. Contact a founder.</p>
           )}
         </nav>
 
-        <ProfileCard onNavigate={onClose} />
+        <div className="shrink-0">
+          <ProfileCard onNavigate={onClose} />
+        </div>
       </aside>
     </>
   );

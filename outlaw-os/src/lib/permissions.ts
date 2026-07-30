@@ -1,4 +1,4 @@
-/** Portal modules, role helpers, and system role defaults. */
+/** Portal modules, granular access (view / edit / add), and role helpers. */
 
 export const PORTAL_MODULES = [
   { key: 'dashboard', label: 'Dashboard' },
@@ -7,7 +7,6 @@ export const PORTAL_MODULES = [
   { key: 'customers', label: 'Clients' },
   { key: 'messages', label: 'Messages' },
   { key: 'waivers', label: 'Waivers & Forms' },
-  { key: 'staff', label: 'Staff' },
   { key: 'users', label: 'Users & Roles' },
   { key: 'inventory', label: 'Shop Inventory' },
   { key: 'giftcards', label: 'Gift Cards' },
@@ -25,7 +24,13 @@ export type PortalModuleKey = (typeof PORTAL_MODULES)[number]['key'];
 /** Role slug — system roles plus any custom roles the founder creates. */
 export type PortalUserRole = string;
 
-export type PermissionMap = Record<PortalModuleKey, boolean>;
+export type ModuleAccess = {
+  view: boolean;
+  edit: boolean;
+  add: boolean;
+};
+
+export type PermissionMap = Record<PortalModuleKey, ModuleAccess>;
 
 export interface PortalRoleDef {
   id: string;
@@ -39,17 +44,111 @@ export interface PortalRoleDef {
   created_at?: string;
 }
 
+export function emptyAccess(on = false): ModuleAccess {
+  return { view: on, edit: on, add: on };
+}
+
+export function accessFull(): ModuleAccess {
+  return emptyAccess(true);
+}
+
+export function accessViewOnly(): ModuleAccess {
+  return { view: true, edit: false, add: false };
+}
+
 export function emptyPermissions(value = false): PermissionMap {
-  return Object.fromEntries(PORTAL_MODULES.map((m) => [m.key, value])) as PermissionMap;
+  return Object.fromEntries(PORTAL_MODULES.map((m) => [m.key, emptyAccess(value)])) as PermissionMap;
+}
+
+/** Normalize legacy boolean or partial objects into ModuleAccess. */
+export function normalizeAccess(raw: unknown): ModuleAccess {
+  if (raw === true || raw === 1 || raw === 'true') return accessFull();
+  if (raw === false || raw == null || raw === 0 || raw === 'false') return emptyAccess(false);
+  if (typeof raw === 'object') {
+    const o = raw as Record<string, unknown>;
+    const edit = Boolean(o.edit ?? o.write ?? o.canEdit ?? o.update);
+    const add = Boolean(o.add ?? o.create ?? o.canAdd);
+    let view = Boolean(o.view ?? o.read ?? o.canView ?? o.see);
+    if (edit || add) view = true;
+    return { view, edit, add };
+  }
+  return emptyAccess(false);
 }
 
 export function normalizePermissions(raw?: Partial<PermissionMap> | Record<string, unknown> | null): PermissionMap {
   const base = emptyPermissions(false);
   if (!raw) return base;
   for (const m of PORTAL_MODULES) {
-    if (typeof raw[m.key] === 'boolean') base[m.key] = raw[m.key] as boolean;
+    if (m.key in raw) base[m.key] = normalizeAccess(raw[m.key]);
+  }
+  // Legacy keys
+  if ('staff' in raw && !('users' in raw && normalizeAccess(raw.users).view)) {
+    base.users = orAccess(base.users, normalizeAccess(raw.staff));
+  }
+  if ('clients' in raw && !normalizeAccess(raw.customers).view) {
+    base.customers = orAccess(base.customers, normalizeAccess(raw.clients));
   }
   return base;
+}
+
+export function orAccess(a: ModuleAccess, b: ModuleAccess): ModuleAccess {
+  return {
+    view: a.view || b.view,
+    edit: a.edit || b.edit,
+    add: a.add || b.add,
+  };
+}
+
+export function setModuleAccess(
+  map: PermissionMap,
+  key: PortalModuleKey,
+  next: Partial<ModuleAccess>,
+): PermissionMap {
+  const cur = map[key] ?? emptyAccess(false);
+  let view = next.view ?? cur.view;
+  let edit = next.edit ?? cur.edit;
+  let add = next.add ?? cur.add;
+  if (edit || add) view = true;
+  if (!view) {
+    edit = false;
+    add = false;
+  }
+  return { ...map, [key]: { view, edit, add } };
+}
+
+export function moduleHasAccess(a: ModuleAccess | boolean | undefined | null): boolean {
+  if (typeof a === 'boolean') return a;
+  if (!a) return false;
+  return Boolean(a.view || a.edit || a.add);
+}
+
+export function countAccess(map: PermissionMap): { view: number; edit: number; add: number } {
+  let view = 0;
+  let edit = 0;
+  let add = 0;
+  for (const m of PORTAL_MODULES) {
+    const a = map[m.key];
+    if (a?.view) view += 1;
+    if (a?.edit) edit += 1;
+    if (a?.add) add += 1;
+  }
+  return { view, edit, add };
+}
+
+function pick(keys: PortalModuleKey[], level: ModuleAccess): PermissionMap {
+  const map = emptyPermissions(false);
+  for (const k of keys) map[k] = { ...level };
+  return map;
+}
+
+function mergePermissionMaps(...maps: PermissionMap[]): PermissionMap {
+  const out = emptyPermissions(false);
+  for (const map of maps) {
+    for (const m of PORTAL_MODULES) {
+      out[m.key] = orAccess(out[m.key], map[m.key] ?? emptyAccess(false));
+    }
+  }
+  return out;
 }
 
 /** Built-in roles seeded into the DB / demo store. */
@@ -57,7 +156,7 @@ export const SYSTEM_ROLE_SEED: Omit<PortalRoleDef, 'id' | 'created_at'>[] = [
   {
     slug: 'founder',
     label: 'Founder',
-    description: 'Full shop ownership and every portal module.',
+    description: 'Full shop ownership — every module with view, edit, and add.',
     color: '#e63946',
     permissions: emptyPermissions(true),
     is_system: true,
@@ -66,52 +165,38 @@ export const SYSTEM_ROLE_SEED: Omit<PortalRoleDef, 'id' | 'created_at'>[] = [
   {
     slug: 'artist',
     label: 'Artist',
-    description: 'Tattoo artists — schedule, clients, own portfolio.',
+    description: 'Schedule, clients, consultations, messages. Customize view / edit / add per person.',
     color: '#3b82f6',
-    permissions: {
-      ...emptyPermissions(false),
-      dashboard: true,
-      appointments: true,
-      consultations: true,
-      customers: true,
-      messages: true,
-      waivers: true,
-      analytics: true,
-    },
+    permissions: mergePermissionMaps(
+      pick(
+        ['dashboard', 'appointments', 'consultations', 'customers', 'messages', 'waivers', 'analytics'],
+        accessFull(),
+      ),
+      pick(['aftercare', 'reviews'], accessViewOnly()),
+    ),
     is_system: true,
     sort_order: 20,
   },
   {
     slug: 'piercer',
     label: 'Piercer',
-    description: 'Piercing specialists — schedule, jewelry, aftercare.',
+    description: 'Appointments, clients, inventory, aftercare. Customize view / edit / add per person.',
     color: '#a855f7',
-    permissions: {
-      ...emptyPermissions(false),
-      dashboard: true,
-      appointments: true,
-      consultations: true,
-      customers: true,
-      messages: true,
-      waivers: true,
-      inventory: true,
-      aftercare: true,
-      analytics: true,
-    },
+    permissions: mergePermissionMaps(
+      pick(
+        ['dashboard', 'appointments', 'consultations', 'customers', 'messages', 'waivers', 'inventory', 'aftercare', 'analytics'],
+        accessFull(),
+      ),
+    ),
     is_system: true,
     sort_order: 30,
   },
   {
     slug: 'client',
     label: 'Client',
-    description: 'Client account — limited self-service; also appears in Clients CRM.',
+    description: 'View-only self-service: dashboard, appointments, aftercare. No edit or add by default.',
     color: '#94a3b8',
-    permissions: {
-      ...emptyPermissions(false),
-      dashboard: true,
-      appointments: true,
-      aftercare: true,
-    },
+    permissions: pick(['dashboard', 'appointments', 'aftercare'], accessViewOnly()),
     is_system: true,
     sort_order: 40,
   },
@@ -143,6 +228,7 @@ export function normalizePortalRole(role: string): PortalUserRole {
   const r = String(role || '').trim().toLowerCase();
   if (!r) return 'client';
   if (r === 'manager' || r === 'front_desk') return 'artist';
+  if (r === 'admin' || r === 'owner') return 'founder';
   return r.replace(/[^a-z0-9_]+/g, '_');
 }
 
@@ -184,19 +270,13 @@ export function permissionsForRole(role: PortalUserRole, catalog?: PortalRoleDef
   const fromCat = findInCatalog(catalog, slug);
   if (fromCat) return normalizePermissions(fromCat.permissions);
   const seed = SYSTEM_ROLE_SEED.find((r) => r.slug === slug);
-  return seed ? { ...seed.permissions } : emptyPermissions(false);
+  return seed ? normalizePermissions(seed.permissions) : emptyPermissions(false);
 }
 
 export function permissionsForRoles(roles: PortalUserRole[], catalog?: PortalRoleDef[]): PermissionMap {
   const list = normalizePortalRoles(roles);
-  const merged = emptyPermissions(false);
-  for (const role of list) {
-    const perms = permissionsForRole(role, catalog);
-    for (const key of PORTAL_MODULES) {
-      if (perms[key.key]) merged[key.key] = true;
-    }
-  }
-  return merged;
+  const maps = list.map((role) => permissionsForRole(role, catalog));
+  return maps.length ? mergePermissionMaps(...maps) : emptyPermissions(false);
 }
 
 export function colorForRole(role: PortalUserRole, catalog?: PortalRoleDef[]): string {

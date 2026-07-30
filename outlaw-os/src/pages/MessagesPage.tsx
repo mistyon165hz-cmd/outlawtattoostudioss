@@ -13,8 +13,9 @@ import { useAsync } from '../lib/hooks';
 import { useLiveFeed } from '../lib/live';
 
 export function MessagesPage() {
-  const { canEdit } = useAuth();
+  const { canEdit, canAdd } = useAuth();
   const editable = canEdit('messages');
+  const canCreate = canAdd('messages');
   const { messagesTick, refreshMessages } = useLiveFeed();
   const { data: messages, loading, reload } = useAsync(() => api.messages(), [messagesTick]);
   const { data: customers } = useAsync(() => api.customers());
@@ -80,7 +81,7 @@ export function MessagesPage() {
             : `${unread} unread · Inbox updates live for every role with Messages access.`
         }
         action={
-          editable ? (
+          canCreate ? (
             <Button
               onClick={() => {
                 const first = customers?.[0];

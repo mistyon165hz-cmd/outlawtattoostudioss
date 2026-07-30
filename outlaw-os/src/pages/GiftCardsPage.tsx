@@ -12,8 +12,9 @@ import { usd } from '../lib/format';
 import { useAsync } from '../lib/hooks';
 
 export function GiftCardsPage() {
-  const { canEdit } = useAuth();
+  const { canEdit, canAdd } = useAuth();
   const editable = canEdit('giftcards');
+  const canCreate = canAdd('giftcards');
   const { data: cards, loading, reload } = useAsync(() => api.giftCards());
   const { data: customers } = useAsync(() => api.customers());
   const [open, setOpen] = useState(false);
@@ -56,7 +57,7 @@ export function GiftCardsPage() {
         title="Gift Cards"
         subtitle={`${usd(totalBalance)} outstanding balance across ${(cards ?? []).length} cards.`}
         action={
-          editable ? (
+          canCreate ? (
             <Button onClick={() => setOpen(true)}><Gift size={16} /> Issue Gift Card</Button>
           ) : undefined
         }

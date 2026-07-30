@@ -5,7 +5,7 @@ export type TransactionKind = 'payment' | 'deposit' | 'refund' | 'gift_card' | '
 export type CampaignKind = 'email' | 'announcement' | 'promotion' | 'referral' | 'birthday' | 'flash_event' | 'loyalty' | 'review_request';
 export type Department = 'tattoo' | 'piercing' | 'retail';
 
-export type { PortalModuleKey, PortalUserRole, PermissionMap, PortalRoleDef } from './permissions';
+export type { PortalModuleKey, PortalUserRole, PermissionMap, ModuleAccess, PortalRoleDef } from './permissions';
 
 export interface PortalUser {
   id: string;

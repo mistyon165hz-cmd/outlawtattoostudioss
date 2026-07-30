@@ -16,6 +16,7 @@ import {
   type PortalRoleDef,
 } from './permissions';
 import { defaultContentForSection, mergeSiteContentRows } from './site-defaults';
+import { getCustomerName as resolveCustomerName, getStaffName as resolveStaffName, hydrateNameCaches } from './names';
 import { supabase, usingDemoData } from './supabase';
 import {
   computeLivePresence,
@@ -81,15 +82,11 @@ async function deleteRow(table: string, id: string): Promise<void> {
 }
 
 function customerName(id?: string) {
-  if (!id) return 'Walk-in';
-  return (usingDemoData() ? demoList('customers') : []).find?.((c) => c.id === id)?.name
-    ?? getStore().customers.find((c) => c.id === id)?.name
-    ?? 'Client';
+  return resolveCustomerName(id);
 }
 
 function staffName(id?: string) {
-  if (!id) return 'Unassigned';
-  return getStore().staff.find((s) => s.id === id)?.name ?? 'Staff';
+  return resolveStaffName(id);
 }
 
 const LOCAL_USERS_MIGRATED = 'outlaw-os-portal-users-migrated-v1';
@@ -821,8 +818,11 @@ export const api = {
     });
   },
 
-  staff: async (): Promise<Staff[]> =>
-    usingDemoData() ? demoList('staff') : fromTable<Staff>('staff'),
+  staff: async (): Promise<Staff[]> => {
+    const rows = usingDemoData() ? demoList('staff') : await fromTable<Staff>('staff');
+    hydrateNameCaches({ staff: rows });
+    return rows;
+  },
 
   createStaff: async (input: Omit<Staff, 'id' | 'created_at' | 'availability' | 'permissions'> & Partial<Pick<Staff, 'availability' | 'permissions'>>): Promise<Staff> => {
     const row: Staff = {
@@ -867,7 +867,9 @@ export const api = {
     const rows = usingDemoData()
       ? demoList('customers')
       : await fromTable<Customer>('customers');
-    return annotateCustomersWithPortalLogins(rows);
+    const annotated = await annotateCustomersWithPortalLogins(rows);
+    hydrateNameCaches({ customers: annotated });
+    return annotated;
   },
 
   customer: async (id: string): Promise<Customer | null> => {
@@ -918,8 +920,16 @@ export const api = {
     await deleteRow('customers', id);
   },
 
-  appointments: async (): Promise<Appointment[]> =>
-    usingDemoData() ? demoList('appointments') : fromTable<Appointment>('appointments'),
+  appointments: async (): Promise<Appointment[]> => {
+    if (usingDemoData()) return demoList('appointments');
+    const [rows, customers, staff] = await Promise.all([
+      fromTable<Appointment>('appointments'),
+      fromTable<Customer>('customers'),
+      fromTable<Staff>('staff'),
+    ]);
+    hydrateNameCaches({ customers, staff });
+    return rows;
+  },
 
   createAppointment: async (input: Omit<Appointment, 'id' | 'created_at'>): Promise<Appointment> => {
     const row: Appointment = { id: nextId('a'), created_at: new Date().toISOString(), ...input };
@@ -1462,8 +1472,11 @@ export const api = {
     await deleteRow('portal_users', id);
   },
 
-  transactions: async (): Promise<Transaction[]> =>
-    usingDemoData() ? demoList('transactions') : fromTable<Transaction>('transactions'),
+  transactions: async (): Promise<Transaction[]> => {
+    const rows = usingDemoData() ? demoList('transactions') : await fromTable<Transaction>('transactions');
+    hydrateNameCaches({ transactions: rows });
+    return rows;
+  },
 
   createTransaction: async (input: Omit<Transaction, 'id' | 'occurred_at' | 'memo'> & Partial<Pick<Transaction, 'occurred_at' | 'memo'>>): Promise<Transaction> => {
     const row: Transaction = {
@@ -1546,6 +1559,62 @@ export const api = {
     return mergeSiteContentRows(rows) as SiteContent[];
   },
 
+  uploadSiteImage: async (file: File, folder = 'general'): Promise<string> => {
+    if (!file.type.startsWith('image/')) throw new Error('Only image files are allowed');
+    if (file.size > 5 * 1024 * 1024) throw new Error('Image must be under 5MB');
+    if (usingDemoData()) throw new Error('Sign in with your founder account (not Demo Mode) to upload images.');
+    if (!supabase) throw new Error('Supabase is not configured');
+
+    const { data: sessionData } = await supabase.auth.getSession();
+    const token = sessionData.session?.access_token;
+    if (!token) throw new Error('Sign in again to upload images');
+
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Could not read image file'));
+      reader.readAsDataURL(file);
+    });
+
+    // Prefer direct Storage upload when the bucket/policies exist
+    try {
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+      const safe = file.name
+        .toLowerCase()
+        .replace(/[^a-z0-9._-]+/g, '-')
+        .replace(/-+/g, '-')
+        .slice(0, 60) || `image.${ext}`;
+      const path = `${folder.replace(/[^a-z0-9_-]/gi, '-') || 'general'}/${Date.now()}-${safe}`;
+      const { error } = await supabase.storage.from('site-media').upload(path, file, {
+        contentType: file.type,
+        upsert: false,
+      });
+      if (!error) {
+        const { data } = supabase.storage.from('site-media').getPublicUrl(path);
+        if (data?.publicUrl) return data.publicUrl;
+      }
+    } catch {
+      /* fall through to API upload */
+    }
+
+    const res = await fetch('/api/site-upload', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        folder,
+        fileName: file.name,
+        contentType: file.type,
+        data: dataUrl,
+      }),
+    });
+    const payload = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+    if (!res.ok || !payload.url) throw new Error(payload.error || `Upload failed (${res.status})`);
+    return payload.url;
+  },
+
   seedSiteContentDefaults: async (): Promise<void> => {
     for (const section of [
       'branding', 'homepage', 'navigation', 'about', 'specials', 'artists',
@@ -1575,12 +1644,26 @@ export const api = {
       demoInsert('siteContent', row);
       return row;
     }
-    const { data: existing } = await supabase!.from('site_content').select('*').eq('section', section).maybeSingle();
+    const { data: existing, error: readError } = await supabase!
+      .from('site_content')
+      .select('*')
+      .eq('section', section)
+      .maybeSingle();
+    if (readError) throw new Error(readError.message || 'Could not load site content');
     if (existing) {
-      await supabase!.from('site_content').update({ content, updated_at }).eq('id', existing.id);
-      return { ...(existing as SiteContent), content, updated_at };
+      const { data: updated, error } = await supabase!
+        .from('site_content')
+        .update({ content, updated_at })
+        .eq('id', existing.id)
+        .select()
+        .single();
+      if (error) throw new Error(error.message || `Could not save ${section}`);
+      pushActivity(`Updated website content: ${section}`, 'content');
+      return updated as SiteContent;
     }
-    return insertRow('site_content', { id: nextId('sc'), section, content, updated_at });
+    const inserted = await insertRow('site_content', { id: nextId('sc'), section, content, updated_at });
+    pushActivity(`Updated website content: ${section}`, 'content');
+    return inserted;
   },
 
   vacations: async (): Promise<VacationRequest[]> =>

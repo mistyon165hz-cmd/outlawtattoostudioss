@@ -33,6 +33,7 @@ interface AuthState {
   portalTitle: string;
   canView: (module: PortalModuleKey) => boolean;
   canEdit: (module: PortalModuleKey) => boolean;
+  canAdd: (module: PortalModuleKey) => boolean;
   homePath: string;
   signIn: (email: string, password: string) => Promise<string | null>;
   signInDemo: () => void;
@@ -358,6 +359,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         portalTitle: portalBrandTitle(access.roles),
         canView: access.canView,
         canEdit: access.canEdit,
+        canAdd: access.canAdd,
         homePath: firstAllowedPath(access.canView),
         signIn,
         signInDemo,

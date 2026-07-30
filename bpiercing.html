@@ -32,44 +32,46 @@
     <a href="specials.html">Specials</a>
     <a href="faq.html">FAQ</a>
     <a href="about.html">About</a>
-    <a href="/portal/" class="nav-cta">Book Now</a>
+    <a href="index.html#contact" class="nav-cta">Book Now</a>
   </nav>
 </header>
 
-<section class="page-hero">
-  <h2>Professional Body Piercing</h2>
-  <p>Safe &bull; Sterile &bull; Professional — implant-grade jewelry and expert technique.</p>
-  <a href="#pricing" class="btn btn-primary">View Pricing</a>
+<section class="page-hero" data-piercing-section="hero">
+  <h2 data-cms="piercing-hero-title">Professional Body Piercing</h2>
+  <p data-cms="piercing-hero-subtitle">Safe &bull; Sterile &bull; Professional — implant-grade jewelry and expert technique.</p>
+  <a href="#pricing" class="btn btn-primary" data-cms="piercing-hero-cta">View Pricing</a>
 </section>
 
-<section class="section">
+<section class="section" data-piercing-section="piercer">
   <div class="container piercer-section reveal">
     <div class="piercer-photo">
-      <img src="images/Dev.png" alt="Devyn, body piercer at Outlaw Tattoo Studios" loading="lazy">
+      <img src="images/Dev.png" data-cms="piercing-photo" alt="Devyn, body piercer at Outlaw Tattoo Studios" loading="lazy">
     </div>
     <div class="piercer-info" data-piercer-live data-piercer-name="Devyn">
       <h2 data-cms="piercing-name">Devyn</h2>
-      <p class="subtitle">Professional Body Piercer</p>
+      <p class="subtitle" data-cms="piercing-role">Professional Body Piercer</p>
       <p class="artist-live-status piercer-live-status is-offline"><span class="artist-live-dot" aria-hidden="true"></span><span class="artist-live-label">Checking…</span></p>
       <p data-cms="piercing-intro">After stretching his earlobes for the first time at age 12, Devyn was hooked on the art of body piercing. He found body piercing a way of self-expression and went on to have fun with dying his hair crazy colors. Devyn was so pleased with his new self-image and how he felt about himself that he wanted to help others love themselves as well.</p>
-      <p>In 2019, Devyn began working at his first studio. He has worked at several well-known shops before coming to Outlaw Tattoo Studios. He continues perfecting his craft while providing a clean and relaxing experience for every client.</p>
-      <p>Whether you want a simple piercing, a complex project, or something exotic — come get your project done by a skilled professional.</p>
+      <div data-cms="piercing-bio">
+        <p>In 2019, Devyn began working at his first studio. He has worked at several well-known shops before coming to Outlaw Tattoo Studios. He continues perfecting his craft while providing a clean and relaxing experience for every client.</p>
+        <p>Whether you want a simple piercing, a complex project, or something exotic — come get your project done by a skilled professional.</p>
+      </div>
       <div class="piercer-contact">
-        <p>To set up an appointment, text:</p>
+        <p data-cms="piercing-contact-note">To set up an appointment, text:</p>
         <strong data-cms="piercing-phone">(951) 605-3523</strong>
-        <p style="margin-top:12px; font-size:13px; color:var(--text-muted);">Single-use needles &bull; Autoclave sterilization &bull; Implant grade jewelry</p>
+        <p style="margin-top:12px; font-size:13px; color:var(--text-muted);" data-cms="piercing-sterile-note">Single-use needles &bull; Autoclave sterilization &bull; Implant grade jewelry</p>
       </div>
       <div class="piercer-socials">
-        <a href="https://www.instagram.com/devdoespiercings/?hl=en" target="_blank" rel="noopener"><i class="fab fa-instagram"></i> Instagram</a>
-        <a href="https://www.tiktok.com/@_devdoespiercings_?_t=ZT-90TG531luub&_r=1" target="_blank" rel="noopener"><i class="fab fa-tiktok"></i> TikTok</a>
+        <a href="https://www.instagram.com/devdoespiercings/?hl=en" target="_blank" rel="noopener" data-cms="piercing-instagram"><i class="fab fa-instagram"></i> Instagram</a>
+        <a href="https://www.tiktok.com/@_devdoespiercings_?_t=ZT-90TG531luub&_r=1" target="_blank" rel="noopener" data-cms="piercing-tiktok"><i class="fab fa-tiktok"></i> TikTok</a>
       </div>
     </div>
   </div>
 </section>
 
-<section class="gallery-section">
-  <h2>Recent Piercing Work</h2>
-  <div class="gallery-grid gallery-grid-4 reveal-stagger">
+<section class="gallery-section" data-piercing-section="gallery">
+  <h2 data-cms="piercing-gallery-title">Recent Piercing Work</h2>
+  <div class="gallery-grid gallery-grid-4 reveal-stagger" data-cms="piercing-gallery">
     <div class="reveal" data-lightbox="images/dev1.jpeg"><img src="images/dev1.jpeg" alt="Piercing portfolio 1" loading="lazy"></div>
     <div class="reveal" data-lightbox="images/dev2.jpeg"><img src="images/dev2.jpeg" alt="Piercing portfolio 2" loading="lazy"></div>
     <div class="reveal" data-lightbox="images/dev3.jpeg"><img src="images/dev3.jpeg" alt="Piercing portfolio 3" loading="lazy"></div>
@@ -77,13 +79,13 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section" data-piercing-section="jewelry">
   <div class="container">
     <div class="section-header reveal">
-      <p class="eyebrow">Jewelry</p>
-      <h2>Piercing Jewelry</h2>
+      <p class="eyebrow" data-cms="piercing-jewelry-eyebrow">Jewelry</p>
+      <h2 data-cms="piercing-jewelry-title">Piercing Jewelry</h2>
     </div>
-    <div class="jewelry-grid reveal-stagger">
+    <div class="jewelry-grid reveal-stagger" data-cms="piercing-jewelry">
       <div class="jewelry-item reveal"><h3>Studs</h3><p>Perfect for ears, nose, and cartilage piercings.</p></div>
       <div class="jewelry-item reveal"><h3>Hoops</h3><p>Classic rings for ears, septum, and lip piercings.</p></div>
       <div class="jewelry-item reveal"><h3>Barbells</h3><p>Used for tongue, eyebrow, and industrial piercings.</p></div>
@@ -92,106 +94,46 @@
   </div>
 </section>
 
-<section id="pricing" class="section" style="background:var(--bg-elevated);">
+<section id="pricing" class="section" style="background:var(--bg-elevated);" data-piercing-section="pricing">
   <div class="container">
     <div class="section-header reveal">
-      <p class="eyebrow">Transparent Pricing</p>
-      <h2>Piercing Prices</h2>
+      <p class="eyebrow" data-cms="piercing-pricing-eyebrow">Transparent Pricing</p>
+      <h2 data-cms="piercing-pricing-title">Piercing Prices</h2>
     </div>
-    <p class="pricing-note reveal">All prices include basic titanium jewelry for the initial piercing. Upgraded jewelry and custom pieces can be ordered through the piercer. Prices subject to change without notice. <strong>"Double"</strong> = two piercings on the same side &bull; <strong>"Paired"</strong> = one piercing on each side</p>
-    <div class="pricing-dropdowns reveal">
+    <p class="pricing-note reveal" data-cms="piercing-pricing-note">All prices include basic titanium jewelry for the initial piercing. Upgraded jewelry and custom pieces can be ordered through the piercer. Prices subject to change without notice. <strong>"Double"</strong> = two piercings on the same side &bull; <strong>"Paired"</strong> = one piercing on each side</p>
+    <div class="pricing-dropdowns reveal" data-cms="piercing-pricing">
       <details>
         <summary>Ear Piercings</summary>
         <ul>
           <li><span>Earlobes (8+ y/o)</span><span>$80</span></li>
           <li><span>Helix / Flat (13+ y/o)</span><span>$60</span></li>
-          <li><span>Double Helix (13+ y/o)</span><span>$110</span></li>
-          <li><span>Triple Helix (13+ y/o)</span><span>$150</span></li>
-          <li><span>Forward Helix (13+ y/o)</span><span>$60</span></li>
-          <li><span>Double Forward Helix (13+ y/o)</span><span>$110</span></li>
-          <li><span>Triple Forward Helix (16+ y/o)</span><span>$150</span></li>
-          <li><span>Vertical Helix (13+ y/o)</span><span>$60</span></li>
-          <li><span>Tragus (13+ y/o)</span><span>$65</span></li>
-          <li><span>Conch (13+ y/o)</span><span>$60</span></li>
-          <li><span>Double Conch (13+ y/o)</span><span>$120</span></li>
-          <li><span>Daith (16+ y/o)</span><span>$70</span></li>
-          <li><span>Industrial (14+ y/o)</span><span>$80</span></li>
-          <li><span>Rook (13+ y/o)</span><span>$65</span></li>
-        </ul>
-      </details>
-      <details>
-        <summary>Nose Piercings</summary>
-        <ul>
-          <li><span>Nostril (13+ y/o)</span><span>$65</span></li>
-          <li><span>Double Nostril (13+ y/o)</span><span>$120</span></li>
-          <li><span>Paired Nostrils (13+ y/o)</span><span>$130</span></li>
-          <li><span>High Nostril (16+ y/o)</span><span>$65</span></li>
-          <li><span>Paired High Nostrils (16+ y/o)</span><span>$130</span></li>
-          <li><span>Septum (14+ y/o)</span><span>$70</span></li>
-          <li><span>Bridge (18+ y/o)</span><span>$80</span></li>
-        </ul>
-      </details>
-      <details>
-        <summary>Facial Piercings</summary>
-        <ul>
-          <li><span>Eyebrow (14+ y/o)</span><span>$65</span></li>
-          <li><span>Double Eyebrow (16+ y/o)</span><span>$120</span></li>
-          <li><span>Paired Eyebrows (16+ y/o)</span><span>$130</span></li>
-        </ul>
-      </details>
-      <details>
-        <summary>Lip &amp; Oral Piercings</summary>
-        <ul>
-          <li><span>Standard Lip (18+ y/o)</span><span>$65</span></li>
-          <li><span>Medusa / Philtrum (18+ y/o)</span><span>$65</span></li>
-          <li><span>Vertical Labret (16+ y/o)</span><span>$70</span></li>
-          <li><span>Vertical Philtrum (16+ y/o)</span><span>$70</span></li>
-          <li><span>Snakebites (18+ y/o)</span><span>$120</span></li>
-          <li><span>Spiderbite (18+ y/o)</span><span>$120</span></li>
-          <li><span>Traditional Tongue (18+ y/o)</span><span>$80</span></li>
-        </ul>
-      </details>
-      <details>
-        <summary>Body Piercings</summary>
-        <ul>
-          <li><span>Navel (16+ y/o)</span><span>$70</span></li>
-          <li><span>Inverse Navel (16+ y/o)</span><span>$70</span></li>
-          <li><span>Floating Navel (16+ y/o)</span><span>$70</span></li>
-          <li><span>Dermal (18+ y/o)</span><span>$80</span></li>
-          <li><span>Nipples (18+ y/o)</span><span>$65 / $130 both</span></li>
-        </ul>
-      </details>
-      <details>
-        <summary>Additional Services</summary>
-        <ul>
-          <li><span>Downsizes (at 4–6 weeks)</span><span>From $10+</span></li>
-          <li><span>Piercing Removal</span><span>From $20+</span></li>
-          <li><span>Saline Aftercare (8oz)</span><span>$15</span></li>
         </ul>
       </details>
     </div>
   </div>
 </section>
 
-<section class="section">
+<section class="section" data-piercing-section="minors">
   <div class="container">
     <div class="policy-card reveal">
-      <h2>Minors Getting Pierced</h2>
-      <p>Must have a <strong>birth certificate</strong> and <strong>valid photo ID</strong> (school ID, driver's license, state ID, passport, tribal ID, military dependent ID).</p>
-      <p>A <strong>parent or legal guardian must be present</strong> with valid photo ID.</p>
-      <p>If a legal guardian is present, <strong>legal guardianship paperwork is required.</strong></p>
-      <p><strong>There are NO exceptions.</strong></p>
+      <h2 data-cms="piercing-minors-title">Minors Getting Pierced</h2>
+      <div data-cms="piercing-minors-body">
+        <p>Must have a <strong>birth certificate</strong> and <strong>valid photo ID</strong> (school ID, driver's license, state ID, passport, tribal ID, military dependent ID).</p>
+        <p>A <strong>parent or legal guardian must be present</strong> with valid photo ID.</p>
+        <p>If a legal guardian is present, <strong>legal guardianship paperwork is required.</strong></p>
+        <p><strong>There are NO exceptions.</strong></p>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="section" style="background:var(--bg-elevated);">
+<section class="section" style="background:var(--bg-elevated);" data-piercing-section="aftercare">
   <div class="container">
     <div class="section-header reveal">
-      <p class="eyebrow">Healing</p>
-      <h2>Piercing Aftercare</h2>
+      <p class="eyebrow" data-cms="piercing-aftercare-eyebrow">Healing</p>
+      <h2 data-cms="piercing-aftercare-title">Piercing Aftercare</h2>
     </div>
-    <div class="aftercare-grid reveal-stagger">
+    <div class="aftercare-grid reveal-stagger" data-cms="piercing-aftercare">
       <div class="aftercare-item reveal"><h3>Clean Daily</h3><p>Use sterile saline solution twice a day.</p></div>
       <div class="aftercare-item reveal"><h3>Do Not Twist</h3><p>Touching jewelry can cause irritation.</p></div>
       <div class="aftercare-item reveal"><h3>Avoid Pools</h3><p>Avoid pools, lakes, and hot tubs during healing.</p></div>
@@ -237,7 +179,6 @@
   <button class="lightbox-close" aria-label="Close">&times;</button>
   <img id="lightbox-img" alt="">
 </div>
-
-<script src="js/main.js"></script>
+<script src="script.js"></script>
 </body>
 </html>

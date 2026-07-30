@@ -26,8 +26,9 @@ const blankItem = (department: Department): Omit<InventoryItem, 'id'> => ({
 });
 
 export function InventoryPage() {
-  const { canEdit } = useAuth();
+  const { canEdit, canAdd } = useAuth();
   const editable = canEdit('inventory');
+  const canCreate = canAdd('inventory');
   const [tab, setTab] = useState<'tattoo' | 'piercing' | 'retail' | 'suppliers' | 'low' | 'log'>('tattoo');
   const { data: items, loading, reload } = useAsync(() => api.inventory());
   const { data: suppliers, reload: reloadSuppliers } = useAsync(() => api.suppliers());
@@ -138,18 +139,20 @@ export function InventoryPage() {
         title="Shop Inventory"
         subtitle="Tattoo supplies, piercing jewelry, retail merch, suppliers, and stock history — fully managed."
         action={
-          editable ? (
+          editable || canCreate ? (
             <div className="flex flex-wrap gap-2">
-              <Button variant="secondary" onClick={seedCatalog} disabled={seeding}>
-                <Package size={16} /> {seeding ? 'Seeding…' : 'Load Full Shop Catalog'}
-              </Button>
-              {tab === 'suppliers' ? (
+              {editable && (
+                <Button variant="secondary" onClick={seedCatalog} disabled={seeding}>
+                  <Package size={16} /> {seeding ? 'Seeding…' : 'Load Full Shop Catalog'}
+                </Button>
+              )}
+              {canCreate && (tab === 'suppliers' ? (
                 <Button onClick={() => { setEditingSup(null); setSupForm({ name: '', contact_name: '', email: '', phone: '', notes: '' }); setSupOpen(true); }}>
                   <Plus size={16} /> Add Supplier
                 </Button>
               ) : (
                 <Button onClick={openCreate}><Package size={16} /> Add Item</Button>
-              )}
+              ))}
             </div>
           ) : undefined
         }

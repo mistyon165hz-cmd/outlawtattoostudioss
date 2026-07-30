@@ -147,7 +147,7 @@
       if (h.hero.backgroundImage) {
         const bg = $('[data-cms="hero-bg"]');
         if (bg) {
-          bg.style.backgroundImage = 'url("' + h.hero.backgroundImage + '")';
+          bg.style.backgroundImage = 'url("' + String(h.hero.backgroundImage).replace(/"/g, '\\"') + '")';
           bg.style.backgroundSize = 'cover';
           bg.style.backgroundPosition = 'center';
         }
@@ -333,10 +333,28 @@
   }
 
   function applyHomeSectionOrder(order) {
+    applySectionOrder('data-home-section', order);
+  }
+
+  /** Show/hide + reorder page sections marked with a data-* attribute. */
+  function applySectionOrder(attr, order) {
+    if (!Array.isArray(order)) return;
     var nodes = {};
-    document.querySelectorAll('[data-home-section]').forEach(function (el) {
-      var id = el.getAttribute('data-home-section');
+    document.querySelectorAll('[' + attr + ']').forEach(function (el) {
+      var id = el.getAttribute(attr);
       if (id) nodes[id] = el;
+    });
+    if (!Object.keys(nodes).length) return;
+    var visible = {};
+    order.forEach(function (id) { visible[id] = true; });
+    Object.keys(nodes).forEach(function (id) {
+      if (visible[id]) {
+        nodes[id].style.display = '';
+        nodes[id].removeAttribute('hidden');
+      } else {
+        nodes[id].style.display = 'none';
+        nodes[id].setAttribute('hidden', '');
+      }
     });
     var ordered = [];
     order.forEach(function (id) {
@@ -345,7 +363,7 @@
     if (!ordered.length) return;
     var parent = ordered[0].parentNode;
     if (!parent) return;
-    var first = parent.querySelector('[data-home-section]');
+    var first = parent.querySelector('[' + attr + ']');
     if (!first) return;
     var marker = document.createComment('cms-section-order');
     parent.insertBefore(marker, first);
@@ -539,7 +557,9 @@
 
   function applyArtists(a) {
     if (!a) return;
+    setText('[data-cms="artists-page-title"]', a.pageTitle);
     setText('[data-cms="artists-page-intro"]', a.intro);
+    if (Array.isArray(a.sectionOrder)) applySectionOrder('data-artists-section', a.sectionOrder);
 
     var roster = Array.isArray(a.roster) ? a.roster : [];
     if (roster.length) {
@@ -708,12 +728,24 @@
         .join('');
     }
     setText('[data-cms="about-philosophy"]', a.philosophy);
+    if (Array.isArray(a.sectionOrder)) applySectionOrder('data-about-section', a.sectionOrder);
   }
 
   function applySpecials(s) {
     if (!s) return;
     setText('[data-cms="specials-title"]', s.title);
     setText('[data-cms="specials-intro"]', s.intro);
+    setText('[data-cms="specials-deals-eyebrow"]', s.dealsEyebrow);
+    setText('[data-cms="specials-deals-title"]', s.dealsTitle);
+    setText('[data-cms="specials-events-eyebrow"]', s.eventsEyebrow);
+    setText('[data-cms="specials-events-title"]', s.eventsTitle);
+    setText('[data-cms="specials-cta-title"]', s.ctaTitle);
+    setText('[data-cms="specials-cta-body"]', s.ctaBody);
+    var cta = $('[data-cms="specials-cta-link"]');
+    if (cta) {
+      if (s.ctaLabel) cta.textContent = s.ctaLabel;
+      if (s.ctaHref) cta.setAttribute('href', s.ctaHref);
+    }
     var grid = $('[data-cms="specials-grid"]');
     if (grid && Array.isArray(s.deals)) {
       grid.innerHTML = s.deals
@@ -728,10 +760,21 @@
         })
         .join('');
     }
+    if (Array.isArray(s.sectionOrder)) applySectionOrder('data-specials-section', s.sectionOrder);
   }
 
   function applyFaq(f) {
-    if (!f || !Array.isArray(f.items) || !f.items.length) return;
+    if (!f) return;
+    setText('[data-cms="faq-title"]', f.title);
+    setText('[data-cms="faq-subtitle"]', f.subtitle);
+    setText('[data-cms="faq-cta-title"]', f.ctaTitle);
+    setText('[data-cms="faq-cta-body"]', f.ctaBody);
+    var cta = $('[data-cms="faq-cta-link"]');
+    if (cta) {
+      if (f.ctaLabel) cta.textContent = f.ctaLabel;
+      if (f.ctaHref) cta.setAttribute('href', f.ctaHref);
+    }
+    if (!Array.isArray(f.items) || !f.items.length) return;
     var list = $('[data-cms="faq-list"]');
     if (!list) return;
     var items = f.items.filter(function (item) {
@@ -754,6 +797,7 @@
         );
       })
       .join('');
+    if (Array.isArray(f.sectionOrder)) applySectionOrder('data-faq-section', f.sectionOrder);
   }
 
   function applySeo(s) {
@@ -771,12 +815,130 @@
 
   function applyPiercing(p) {
     if (!p) return;
+    setText('[data-cms="piercing-hero-title"]', p.heroTitle);
+    setText('[data-cms="piercing-hero-subtitle"]', p.heroSubtitle);
+    var heroCta = $('[data-cms="piercing-hero-cta"]');
+    if (heroCta) {
+      if (p.heroCtaLabel) heroCta.textContent = p.heroCtaLabel;
+      if (p.heroCtaHref) heroCta.setAttribute('href', p.heroCtaHref);
+    }
     setText('[data-cms="piercing-name"]', p.piercer);
+    setText('[data-cms="piercing-role"]', p.role);
     setText('[data-cms="piercing-phone"]', p.phone);
     setText('[data-cms="piercing-intro"]', p.intro);
-    setText('[data-cms="piercing-aftercare"]', p.aftercare);
+    setText('[data-cms="piercing-contact-note"]', p.contactNote);
+    setText('[data-cms="piercing-sterile-note"]', p.sterileNote);
+    setText('[data-cms="piercing-gallery-title"]', p.galleryTitle);
+    setText('[data-cms="piercing-jewelry-eyebrow"]', p.jewelryEyebrow);
+    setText('[data-cms="piercing-jewelry-title"]', p.jewelryTitle);
+    setText('[data-cms="piercing-pricing-eyebrow"]', p.pricingEyebrow);
+    setText('[data-cms="piercing-pricing-title"]', p.pricingTitle);
+    setText('[data-cms="piercing-pricing-note"]', p.pricingNote);
+    setText('[data-cms="piercing-minors-title"]', p.minorsTitle);
+    setText('[data-cms="piercing-aftercare-eyebrow"]', p.aftercareEyebrow);
+    setText('[data-cms="piercing-aftercare-title"]', p.aftercareTitle);
+
+    var photo = $('[data-cms="piercing-photo"]');
+    if (photo && p.photo) {
+      photo.setAttribute('src', siteAssetUrl(p.photo));
+      if (p.piercer) photo.setAttribute('alt', p.piercer + ', body piercer at Outlaw Tattoo Studios');
+    }
+
+    var bio = $('[data-cms="piercing-bio"]');
+    if (bio && p.bio) {
+      bio.innerHTML = String(p.bio)
+        .split(/\n+/)
+        .filter(Boolean)
+        .map(function (para) { return '<p>' + escapeHtml(para) + '</p>'; })
+        .join('');
+    }
+
+    var minors = $('[data-cms="piercing-minors-body"]');
+    if (minors && p.minorsBody) {
+      minors.innerHTML = String(p.minorsBody)
+        .split(/\n+/)
+        .filter(Boolean)
+        .map(function (para) { return '<p>' + escapeHtml(para) + '</p>'; })
+        .join('');
+    }
+
+    var ig = $('[data-cms="piercing-instagram"]');
+    if (ig && p.instagramUrl) ig.setAttribute('href', p.instagramUrl);
+    var tt = $('[data-cms="piercing-tiktok"]');
+    if (tt && p.tiktokUrl) tt.setAttribute('href', p.tiktokUrl);
+
+    var gallery = $('[data-cms="piercing-gallery"]');
+    if (gallery && Array.isArray(p.photos) && p.photos.length) {
+      gallery.innerHTML = p.photos
+        .filter(Boolean)
+        .map(function (url, i) {
+          var src = siteAssetUrl(url);
+          return (
+            '<div data-lightbox="' + escapeAttr(src) + '">' +
+            '<img src="' + escapeAttr(src) + '" alt="Piercing portfolio ' + (i + 1) + '" loading="lazy">' +
+            '</div>'
+          );
+        })
+        .join('');
+    }
+
+    var jewelry = $('[data-cms="piercing-jewelry"]');
+    if (jewelry && Array.isArray(p.jewelry) && p.jewelry.length) {
+      jewelry.innerHTML = p.jewelry
+        .map(function (j) {
+          return (
+            '<div class="jewelry-item">' +
+            '<h3>' + escapeHtml(j.title || '') + '</h3>' +
+            '<p>' + escapeHtml(j.detail || '') + '</p>' +
+            '</div>'
+          );
+        })
+        .join('');
+    }
+
+    var pricing = $('[data-cms="piercing-pricing"]');
+    if (pricing && Array.isArray(p.pricing) && p.pricing.length) {
+      pricing.innerHTML = p.pricing
+        .map(function (cat) {
+          var items = Array.isArray(cat.items) ? cat.items : [];
+          return (
+            '<details>' +
+            '<summary>' + escapeHtml(cat.title || '') + '</summary>' +
+            '<ul>' +
+            items
+              .map(function (it) {
+                return (
+                  '<li><span>' +
+                  escapeHtml(it.name || '') +
+                  '</span><span>' +
+                  escapeHtml(it.price || '') +
+                  '</span></li>'
+                );
+              })
+              .join('') +
+            '</ul></details>'
+          );
+        })
+        .join('');
+    }
+
+    var aftercare = $('[data-cms="piercing-aftercare"]');
+    if (aftercare && Array.isArray(p.aftercareItems) && p.aftercareItems.length) {
+      aftercare.innerHTML = p.aftercareItems
+        .map(function (a) {
+          return (
+            '<div class="aftercare-item">' +
+            '<h3>' + escapeHtml(a.title || '') + '</h3>' +
+            '<p>' + escapeHtml(a.body || '') + '</p>' +
+            '</div>'
+          );
+        })
+        .join('');
+    }
+
     var root = document.querySelector('[data-piercer-live], .piercer-info');
     if (root && p.piercer) root.setAttribute('data-piercer-name', p.piercer);
+    if (Array.isArray(p.sectionOrder)) applySectionOrder('data-piercing-section', p.sectionOrder);
     window.dispatchEvent(new CustomEvent('outlaw:piercing-rendered'));
   }
 

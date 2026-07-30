@@ -15,9 +15,9 @@ export function AppShell() {
         <div className="portal-shell">
           <PortalFrame>
             <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-            <div className="relative z-10 flex min-w-0 flex-1 flex-col">
+            <div className="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col">
               <TopBar onMenuClick={() => setSidebarOpen(true)} />
-              <main className="flex-1 overflow-y-auto p-4 lg:p-8">
+              <main className="min-h-0 flex-1 overflow-y-auto p-4 lg:p-8">
                 <Outlet />
               </main>
             </div>

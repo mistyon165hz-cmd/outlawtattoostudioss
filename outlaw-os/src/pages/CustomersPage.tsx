@@ -14,10 +14,12 @@ import { useAsync } from '../lib/hooks';
 import { getCustomerLifetimeSpend } from '../lib/names';
 
 export function CustomersPage() {
-  const { canEdit } = useAuth();
+  const { canEdit, canAdd } = useAuth();
   const editable = canEdit('customers');
+  const canCreate = canAdd('customers');
   const [query, setQuery] = useState('');
   const { data: customers, loading, reload } = useAsync(() => api.customers());
+  useAsync(() => api.transactions());
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ name: '', email: '', phone: '', birthday: '', internal_notes: '' });
   const [saving, setSaving] = useState(false);
@@ -53,7 +55,7 @@ export function CustomersPage() {
       <PageHeader
         title="Clients"
         subtitle="CRM profiles linked with Users & Roles — portal Client logins show up here automatically."
-        action={editable ? <Button onClick={() => setOpen(true)}><Plus size={16} /> Add Client</Button> : undefined}
+        action={canCreate ? <Button onClick={() => setOpen(true)}><Plus size={16} /> Add Client</Button> : undefined}
       />
       <div className="mb-6">
         <SearchInput value={query} onChange={setQuery} placeholder="Search by name, email, or phone…" />

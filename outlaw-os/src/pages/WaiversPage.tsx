@@ -12,8 +12,9 @@ import { useAuth } from '../lib/auth';
 import { useAsync } from '../lib/hooks';
 
 export function WaiversPage() {
-  const { canEdit } = useAuth();
+  const { canEdit, canAdd } = useAuth();
   const editable = canEdit('waivers');
+  const canCreate = canAdd('waivers');
   const { data: docs, loading, reload } = useAsync(() => api.documents());
   const { data: customers } = useAsync(() => api.customers());
   const [tab, setTab] = useState('all');
@@ -60,7 +61,7 @@ export function WaiversPage() {
         title="Waivers & Forms"
         subtitle="Liability waivers, medical forms, and consent paperwork for every client."
         action={
-          editable ? (
+          canCreate ? (
             <Button
               onClick={() => {
                 setForm({

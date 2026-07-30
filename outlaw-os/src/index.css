@@ -72,7 +72,10 @@ body {
 
 /* Outer app frame — clean double-edge with corner accents */
 .portal-shell {
+  height: 100dvh;
   min-height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
   padding: 10px;
   box-sizing: border-box;
   background:
@@ -89,7 +92,9 @@ body {
 .portal-frame {
   position: relative;
   display: flex;
+  height: calc(100dvh - 20px);
   min-height: calc(100dvh - 20px);
+  max-height: calc(100dvh - 20px);
   overflow: hidden;
   border-radius: 18px;
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -103,7 +108,9 @@ body {
 
 @media (min-width: 1024px) {
   .portal-frame {
+    height: calc(100dvh - 28px);
     min-height: calc(100dvh - 28px);
+    max-height: calc(100dvh - 28px);
   }
 }
 

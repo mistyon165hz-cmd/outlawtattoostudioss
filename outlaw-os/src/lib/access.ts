@@ -1,8 +1,15 @@
 /** Map portal modules to routes and role-based portal branding. */
 
-import type { PortalModuleKey, PortalUserRole, PermissionMap } from './permissions';
-import { emptyPermissions, labelForRole, normalizePermissions, normalizePortalRoles, primaryRole } from './permissions';
-import type { PortalRoleDef } from './permissions';
+import type { PortalModuleKey, PortalRoleDef, PortalUserRole, PermissionMap } from './permissions';
+import {
+  emptyPermissions,
+  labelForRole,
+  moduleHasAccess,
+  normalizeAccess,
+  normalizePermissions,
+  normalizePortalRoles,
+  primaryRole,
+} from './permissions';
 
 export const MODULE_ROUTES: { module: PortalModuleKey; path: string; end?: boolean }[] = [
   { module: 'dashboard', path: '/', end: true },
@@ -12,7 +19,6 @@ export const MODULE_ROUTES: { module: PortalModuleKey; path: string; end?: boole
   { module: 'messages', path: '/messages' },
   { module: 'waivers', path: '/waivers' },
   { module: 'users', path: '/users' },
-  { module: 'staff', path: '/staff' },
   { module: 'inventory', path: '/inventory' },
   { module: 'giftcards', path: '/gift-cards' },
   { module: 'finance', path: '/finance' },
@@ -55,24 +61,39 @@ export function resolveAccess(input: {
   isFounder: boolean;
   canView: (module: PortalModuleKey) => boolean;
   canEdit: (module: PortalModuleKey) => boolean;
+  canAdd: (module: PortalModuleKey) => boolean;
 } {
   const roles = normalizePortalRoles(input.roles?.length ? input.roles : input.role, 'client');
   const primary = primaryRole(roles);
   const isFounder = Boolean(input.profileIsFounder) || roles.includes('founder');
-  const permissions = isFounder
-    ? emptyPermissions(true)
-    : normalizePermissions(input.permissions);
+  const permissions = isFounder ? emptyPermissions(true) : normalizePermissions(input.permissions);
 
-  const canView = (module: PortalModuleKey) => isFounder || !!permissions[module];
-  // Clients are view-oriented; other roles with module access can add/edit in that module
-  const canEdit = (module: PortalModuleKey) => {
+  const legacyStaff = moduleHasAccess(
+    normalizeAccess((input.permissions as Record<string, unknown> | null | undefined)?.staff),
+  );
+
+  const canView = (module: PortalModuleKey) => {
     if (isFounder) return true;
-    if (!permissions[module]) return false;
-    if (primary === 'client' && roles.length === 1) return false;
-    return true;
+    if (permissions[module]?.view) return true;
+    if (module === 'users' && legacyStaff) return true;
+    return false;
   };
 
-  return { roles, primaryRole: primary, permissions, isFounder, canView, canEdit };
+  const canEdit = (module: PortalModuleKey) => {
+    if (isFounder) return true;
+    if (permissions[module]?.edit) return true;
+    if (module === 'users' && legacyStaff) return true;
+    return false;
+  };
+
+  const canAdd = (module: PortalModuleKey) => {
+    if (isFounder) return true;
+    if (permissions[module]?.add) return true;
+    if (module === 'users' && legacyStaff) return true;
+    return false;
+  };
+
+  return { roles, primaryRole: primary, permissions, isFounder, canView, canEdit, canAdd };
 }
 
 export function firstAllowedPath(canView: (m: PortalModuleKey) => boolean): string {

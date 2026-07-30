@@ -23,8 +23,9 @@ const kindLabels: Record<string, string> = {
 };
 
 export function MarketingPage() {
-  const { canEdit } = useAuth();
+  const { canEdit, canAdd } = useAuth();
   const editable = canEdit('marketing');
+  const canCreate = canAdd('marketing');
   const { data: campaigns, loading, reload } = useAsync(() => api.campaigns());
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Campaign | null>(null);
@@ -76,7 +77,7 @@ export function MarketingPage() {
       <PageHeader
         title="Marketing"
         subtitle="Email campaigns, promotions, referrals, loyalty, and review requests."
-        action={editable ? <Button onClick={openCreate}><Megaphone size={16} /> New Campaign</Button> : undefined}
+        action={canCreate ? <Button onClick={openCreate}><Megaphone size={16} /> New Campaign</Button> : undefined}
       />
 
       <div className="stagger mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -97,7 +98,7 @@ export function MarketingPage() {
       </div>
 
       <Card padding="lg">
-        <CardHeader title="Campaigns" action={editable ? <Button size="sm" onClick={openCreate}><Plus size={14} /> New</Button> : undefined} />
+        <CardHeader title="Campaigns" action={canCreate ? <Button size="sm" onClick={openCreate}><Plus size={14} /> New</Button> : undefined} />
         <div className="space-y-3">
           {campaigns?.map((c) => (
             <div key={c.id} className="flex flex-col gap-3 rounded-xl border border-edge p-4 transition-all hover:border-edge-accent sm:flex-row sm:items-center sm:justify-between">

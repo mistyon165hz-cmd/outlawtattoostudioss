@@ -28,8 +28,9 @@ const empty: ReviewsContent = {
 };
 
 export function ReviewsPage() {
-  const { canEdit } = useAuth();
+  const { canEdit, canAdd } = useAuth();
   const editable = canEdit('reviews');
+  const canCreate = canAdd('reviews');
   const { data: content, loading, reload } = useAsync(() => api.siteContent());
   const [data, setData] = useState<ReviewsContent>(empty);
   const [open, setOpen] = useState(false);
@@ -89,7 +90,7 @@ export function ReviewsPage() {
       <PageHeader
         title="Reviews"
         subtitle={data.items.length ? `${avg}★ average across ${data.items.length} logged reviews.` : 'Track Google, Yelp, and Instagram shout-outs.'}
-        action={editable ? <Button onClick={() => setOpen(true)}><Plus size={16} /> Log Review</Button> : undefined}
+        action={canCreate ? <Button onClick={() => setOpen(true)}><Plus size={16} /> Log Review</Button> : undefined}
       />
       {msg && <p className="mb-4 rounded-lg border border-edge-accent/40 bg-blood/10 px-3 py-2 text-sm text-blood-bright">{msg}</p>}
 

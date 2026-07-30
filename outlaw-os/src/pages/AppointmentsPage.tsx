@@ -118,8 +118,9 @@ const emptyForm = {
 };
 
 export function AppointmentsPage() {
-  const { canEdit } = useAuth();
+  const { canEdit, canAdd } = useAuth();
   const editable = canEdit('appointments');
+  const canCreate = canAdd('appointments');
   const [view, setView] = useState('day');
   const { data: appointments, loading, reload } = useAsync(() => api.appointments());
   const { data: customers } = useAsync(() => api.customers());
@@ -222,7 +223,7 @@ export function AppointmentsPage() {
         title="Appointments"
         subtitle="Book, reschedule, assign artists, manage waitlist and walk-ins."
         action={
-          editable ? (
+          canCreate ? (
             <Button onClick={openCreate}>
               <Plus size={16} /> New Appointment
             </Button>

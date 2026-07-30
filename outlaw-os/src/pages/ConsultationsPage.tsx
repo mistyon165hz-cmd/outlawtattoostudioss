@@ -1,4 +1,4 @@
-import { CalendarClock, Check, Plus } from 'lucide-react';
+import { CalendarClock, Check, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge } from '../components/ui/Badge';
@@ -10,22 +10,29 @@ import { LoadingGrid, PageHeader, Tabs } from '../components/ui/PageHeader';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useAsync } from '../lib/hooks';
+import type { Appointment, AppointmentStatus } from '../lib/types';
+
+const emptyForm = {
+  customer_id: '',
+  staff_id: '',
+  service: 'Consultation',
+  starts_at: '',
+  status: 'pending' as AppointmentStatus,
+  notes: '',
+};
 
 export function ConsultationsPage() {
-  const { canEdit } = useAuth();
+  const { canEdit, canAdd } = useAuth();
   const editable = canEdit('consultations');
+  const canCreate = canAdd('consultations');
   const { data: appointments, loading, reload } = useAsync(() => api.appointments());
   const { data: customers } = useAsync(() => api.customers());
   const { data: staff } = useAsync(() => api.staff());
   const [tab, setTab] = useState('pending');
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({
-    customer_id: '',
-    staff_id: '',
-    service: 'Consultation',
-    starts_at: '',
-    notes: '',
-  });
+  const [editing, setEditing] = useState<Appointment | null>(null);
+  const [form, setForm] = useState(emptyForm);
+  const [saving, setSaving] = useState(false);
 
   const customerName = (id?: string) => customers?.find((c) => c.id === id)?.name ?? 'Walk-in';
   const staffName = (id?: string) => staff?.find((s) => s.id === id)?.name ?? 'Unassigned';
@@ -41,21 +48,60 @@ export function ConsultationsPage() {
     return all;
   }, [appointments, tab]);
 
+  const openCreate = () => {
+    const start = new Date();
+    start.setDate(start.getDate() + 1);
+    start.setMinutes(0, 0, 0);
+    setEditing(null);
+    setForm({
+      ...emptyForm,
+      starts_at: start.toISOString().slice(0, 16),
+    });
+    setOpen(true);
+  };
+
+  const openEdit = (a: Appointment) => {
+    setEditing(a);
+    setForm({
+      customer_id: a.customer_id ?? '',
+      staff_id: a.staff_id ?? '',
+      service: a.service,
+      starts_at: new Date(a.starts_at).toISOString().slice(0, 16),
+      status: a.status,
+      notes: a.notes ?? '',
+    });
+    setOpen(true);
+  };
+
   const save = async () => {
     const start = form.starts_at || new Date(Date.now() + 86400000).toISOString().slice(0, 16);
-    await api.createAppointment({
-      customer_id: form.customer_id || undefined,
-      staff_id: form.staff_id || undefined,
-      service: form.service.trim() || 'Consultation',
-      kind: 'consultation',
-      starts_at: new Date(start).toISOString(),
-      duration_min: 30,
-      status: 'pending',
-      price: 0,
-      deposit: 0,
-      notes: form.notes,
-    });
-    setOpen(false);
+    setSaving(true);
+    try {
+      const payload = {
+        customer_id: form.customer_id || undefined,
+        staff_id: form.staff_id || undefined,
+        service: form.service.trim() || 'Consultation',
+        kind: 'consultation' as const,
+        starts_at: new Date(start).toISOString(),
+        duration_min: editing?.duration_min ?? 30,
+        status: form.status,
+        price: editing?.price ?? 0,
+        deposit: editing?.deposit ?? 0,
+        notes: form.notes,
+      };
+      if (editing) await api.updateAppointment(editing.id, payload);
+      else await api.createAppointment(payload);
+      setOpen(false);
+      setEditing(null);
+      reload();
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const remove = async (a: Appointment) => {
+    if (!confirm(`Remove consultation “${a.service}” for ${customerName(a.customer_id)}?`)) return;
+    await api.deleteAppointment(a.id);
     reload();
   };
 
@@ -67,21 +113,8 @@ export function ConsultationsPage() {
         title="Consultations"
         subtitle="Design consults, cover-up reviews, and first-time client meetings."
         action={
-          editable ? (
-            <Button onClick={() => {
-              const start = new Date();
-              start.setDate(start.getDate() + 1);
-              start.setMinutes(0, 0, 0);
-              setForm({
-                customer_id: '',
-                staff_id: '',
-                service: 'Consultation',
-                starts_at: start.toISOString().slice(0, 16),
-                notes: '',
-              });
-              setOpen(true);
-            }}
-            >
+          canCreate ? (
+            <Button onClick={openCreate}>
               <Plus size={16} /> New Consultation
             </Button>
           ) : undefined
@@ -123,6 +156,11 @@ export function ConsultationsPage() {
                   <Button size="sm" variant="secondary">Client</Button>
                 </Link>
               )}
+              {editable && (
+                <Button size="sm" variant="secondary" onClick={() => openEdit(a)}>
+                  <Pencil size={14} /> Edit
+                </Button>
+              )}
               {editable && a.status === 'pending' && (
                 <Button
                   size="sm"
@@ -146,6 +184,11 @@ export function ConsultationsPage() {
                   Complete
                 </Button>
               )}
+              {editable && (
+                <Button size="sm" variant="ghost" onClick={() => remove(a)}>
+                  <Trash2 size={14} />
+                </Button>
+              )}
             </div>
           </Card>
         ))}
@@ -154,7 +197,7 @@ export function ConsultationsPage() {
         )}
       </div>
 
-      <Modal open={open} onClose={() => setOpen(false)} title="New Consultation">
+      <Modal open={open} onClose={() => setOpen(false)} title={editing ? 'Edit Consultation' : 'New Consultation'}>
         <div className="space-y-4">
           <Input label="Service / Topic" value={form.service} onChange={(e) => setForm({ ...form, service: e.target.value })} />
           <Select label="Client" value={form.customer_id} onChange={(e) => setForm({ ...form, customer_id: e.target.value })}>
@@ -168,10 +211,20 @@ export function ConsultationsPage() {
             ))}
           </Select>
           <Input label="When" type="datetime-local" value={form.starts_at} onChange={(e) => setForm({ ...form, starts_at: e.target.value })} />
+          {editing && (
+            <Select label="Status" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as AppointmentStatus })}>
+              <option value="pending">Pending</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled</option>
+              <option value="waitlist">Waitlist</option>
+              <option value="no_show">No show</option>
+            </Select>
+          )}
           <Textarea label="Notes / Idea" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button onClick={save}>Create</Button>
+            <Button onClick={save} disabled={saving}>{saving ? 'Saving…' : editing ? 'Save Changes' : 'Create'}</Button>
           </div>
         </div>
       </Modal>

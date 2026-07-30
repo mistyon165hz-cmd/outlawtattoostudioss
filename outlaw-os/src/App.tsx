@@ -10,7 +10,6 @@ import { CustomersPage } from './pages/CustomersPage';
 import { CustomerDetailPage } from './pages/CustomerDetailPage';
 import { MessagesPage } from './pages/MessagesPage';
 import { WaiversPage } from './pages/WaiversPage';
-import { StaffPage } from './pages/StaffPage';
 import { UsersPage } from './pages/UsersPage';
 import { InventoryPage } from './pages/InventoryPage';
 import { GiftCardsPage } from './pages/GiftCardsPage';
@@ -47,7 +46,7 @@ export default function App() {
               <Route path="messages" element={<ModuleRoute module="messages"><MessagesPage /></ModuleRoute>} />
               <Route path="waivers" element={<ModuleRoute module="waivers"><WaiversPage /></ModuleRoute>} />
               <Route path="users" element={<ModuleRoute module="users"><UsersPage /></ModuleRoute>} />
-              <Route path="staff" element={<ModuleRoute module="staff"><StaffPage /></ModuleRoute>} />
+              <Route path="staff" element={<Navigate to="/users" replace />} />
               <Route path="inventory" element={<ModuleRoute module="inventory"><InventoryPage /></ModuleRoute>} />
               <Route path="gift-cards" element={<ModuleRoute module="giftcards"><GiftCardsPage /></ModuleRoute>} />
               <Route path="finance" element={<ModuleRoute module="finance"><FinancePage /></ModuleRoute>} />

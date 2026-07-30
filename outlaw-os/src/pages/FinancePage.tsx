@@ -14,8 +14,9 @@ import { useAsync } from '../lib/hooks';
 import type { TransactionKind } from '../lib/types';
 
 export function FinancePage() {
-  const { canEdit } = useAuth();
+  const { canEdit, canAdd } = useAuth();
   const editable = canEdit('finance');
+  const canCreate = canAdd('finance');
   const [tab, setTab] = useState('overview');
   const { data: transactions, loading, reload } = useAsync(() => api.transactions());
   const { data: giftCards, reload: reloadCards } = useAsync(() => api.giftCards());
@@ -88,7 +89,7 @@ export function FinancePage() {
         title="Financial Center"
         subtitle="Payments, deposits, refunds, gift cards, payroll, and profit."
         action={
-          editable ? (
+          canCreate ? (
             <div className="flex gap-2">
               <Button variant="secondary" onClick={() => setGcOpen(true)}><Gift size={16} /> Gift Card</Button>
               <Button onClick={() => setTxOpen(true)}><Plus size={16} /> Record Transaction</Button>

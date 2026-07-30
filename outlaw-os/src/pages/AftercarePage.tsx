@@ -36,8 +36,9 @@ const defaults: AftercareContent = {
 };
 
 export function AftercarePage() {
-  const { canEdit } = useAuth();
+  const { canEdit, canAdd } = useAuth();
   const editable = canEdit('aftercare');
+  const canCreate = canAdd('aftercare');
   const { data: content, loading, reload } = useAsync(() => api.siteContent());
   const [tab, setTab] = useState('tattoo');
   const [form, setForm] = useState<AftercareContent>(defaults);
@@ -100,7 +101,7 @@ export function AftercarePage() {
           <CardHeader
             title={tab === 'tattoo' ? 'Tattoo Healing' : 'Piercing Healing'}
             action={
-              editable ? (
+              canCreate ? (
                 <Button size="sm" variant="secondary" onClick={() => setTips([...tips, { title: '', body: '' }])}>
                   <Plus size={14} /> Add Tip
                 </Button>

@@ -6,6 +6,7 @@ import { Card, CardHeader } from '../components/ui/Card';
 import { Input, Select, Textarea } from '../components/ui/Input';
 import { Modal } from '../components/ui/Modal';
 import { LoadingGrid, PageHeader, SearchInput, Tabs } from '../components/ui/PageHeader';
+import { PermissionMatrix } from '../components/ui/PermissionMatrix';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useAsync } from '../lib/hooks';
@@ -14,6 +15,7 @@ import {
   colorForRoles,
   emptyPermissions,
   labelForRole,
+  moduleHasAccess,
   normalizePermissions,
   normalizePortalRoles,
   permissionsForRoles,
@@ -54,13 +56,15 @@ const emptyRoleForm = (): {
 });
 
 export function UsersPage() {
-  const { canEdit } = useAuth();
+  const { canEdit, canAdd } = useAuth();
   const editable = canEdit('users');
+  const canCreate = canAdd('users');
   const { data: users, loading, error, reload } = useAsync(() => api.portalUsers());
   const { data: roleCatalog, loading: rolesLoading, reload: reloadRoles } = useAsync(() => api.portalRoles());
   const { data: staffList } = useAsync(() => api.staff());
   const catalog = roleCatalog ?? [];
   const artistStaff = (staffList ?? []).filter((s) => s.role === 'artist' && s.is_active);
+  const teamStaff = staffList ?? [];
 
   const [tab, setTab] = useState<string>('founder');
   const [q, setQ] = useState('');
@@ -79,17 +83,21 @@ export function UsersPage() {
   const [roleForm, setRoleForm] = useState(emptyRoleForm());
   const [roleError, setRoleError] = useState('');
 
+  const { data: vacations, reload: reloadVacations } = useAsync(() => api.vacations());
+
   useEffect(() => {
     if (!catalog.length) return;
-    if (tab !== 'manage-roles' && tab !== 'all' && !catalog.some((r) => r.slug === tab)) {
+    if (tab === 'manage-roles' || tab === 'all' || tab === 'time-off') return;
+    if (!catalog.some((r) => r.slug === tab)) {
       setTab(catalog[0]?.slug ?? 'all');
     }
   }, [catalog, tab]);
 
   const filtered = useMemo(() => {
+    if (tab === 'time-off' || tab === 'manage-roles') return [];
     const list = users ?? [];
     return list.filter((u) => {
-      if (tab !== 'all' && tab !== 'manage-roles' && !userHasRole(u, tab)) return false;
+      if (tab !== 'all' && !userHasRole(u, tab)) return false;
       if (!q.trim()) return true;
       const s = q.toLowerCase();
       return u.name.toLowerCase().includes(s) || u.email.toLowerCase().includes(s);
@@ -150,13 +158,6 @@ export function UsersPage() {
         permissions: permissionsForRoles(roles, catalog),
       };
     });
-  };
-
-  const togglePerm = (key: keyof PermissionMap) => {
-    setForm((f) => ({
-      ...f,
-      permissions: { ...f.permissions, [key]: !f.permissions[key] },
-    }));
   };
 
   const saveUser = async () => {
@@ -241,13 +242,6 @@ export function UsersPage() {
     setRoleOpen(true);
   };
 
-  const toggleRolePerm = (key: keyof PermissionMap) => {
-    setRoleForm((f) => ({
-      ...f,
-      permissions: { ...f.permissions, [key]: !f.permissions[key] },
-    }));
-  };
-
   const saveRole = async () => {
     if (!roleForm.label.trim()) {
       setRoleError('Role name is required');
@@ -299,20 +293,28 @@ export function UsersPage() {
   const tabs = [
     { id: 'all', label: 'All Users' },
     ...catalog.map((r) => ({ id: r.slug, label: r.label })),
-    { id: 'manage-roles', label: 'Manage Roles' },
+    { id: 'time-off', label: 'Time Off' },
   ];
 
   return (
     <div>
       <PageHeader
         title="Users & Roles"
-        subtitle="Add people, assign multiple roles, and create custom roles for your shop."
+        subtitle="Manage portal logins, roles, artist/piercer staff links, and time-off — all in one place."
         action={
-          !editable ? undefined : tab === 'manage-roles' ? (
-            <Button onClick={openCreateRole}><Plus size={16} /> Add Role</Button>
-          ) : (
-            <Button onClick={openCreate}><UserPlus size={16} /> Add User</Button>
-          )
+          <div className="flex flex-wrap gap-2">
+            <Button
+              onClick={() => setTab(tab === 'manage-roles' ? 'all' : 'manage-roles')}
+            >
+              <Shield size={16} /> {tab === 'manage-roles' ? 'Back to Users' : 'Manage Roles'}
+            </Button>
+            {canCreate && tab === 'manage-roles' && (
+              <Button onClick={openCreateRole}><Plus size={16} /> Add Role</Button>
+            )}
+            {canCreate && tab !== 'manage-roles' && tab !== 'time-off' && (
+              <Button onClick={openCreate}><UserPlus size={16} /> Add User</Button>
+            )}
+          </div>
         }
       />
 
@@ -322,7 +324,7 @@ export function UsersPage() {
         </p>
       )}
 
-      {tab !== 'manage-roles' && (
+      {tab !== 'manage-roles' && tab !== 'time-off' && (
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <SearchInput value={q} onChange={setQ} placeholder="Search users…" />
           <p className="text-xs text-dim">
@@ -335,7 +337,33 @@ export function UsersPage() {
 
       <Tabs active={tab} onChange={setTab} tabs={tabs} />
 
-      {tab === 'manage-roles' ? (
+      {tab === 'time-off' ? (
+        <Card padding="lg">
+          <CardHeader title="Time Off / Vacation" subtitle="Approve or deny team time-off requests" />
+          {(vacations ?? []).map((v) => {
+            const member = teamStaff.find((s) => s.id === v.staff_id)
+              || (users ?? []).find((u) => u.staff_id === v.staff_id);
+            return (
+              <div key={v.id} className="mb-3 flex flex-col gap-3 rounded-lg border border-edge p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-sm text-smoke">{member?.name ?? 'Team member'}</p>
+                  <p className="text-xs text-dim">{v.starts_on} → {v.ends_on} — {v.reason}</p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Badge tone={v.status === 'pending' ? 'warning' : v.status === 'approved' ? 'success' : 'danger'}>{v.status}</Badge>
+                  {v.status === 'pending' && editable && (
+                    <>
+                      <Button size="sm" variant="secondary" onClick={async () => { await api.updateVacation(v.id, { status: 'approved' }); reloadVacations(); }}>Approve</Button>
+                      <Button size="sm" variant="danger" onClick={async () => { await api.updateVacation(v.id, { status: 'denied' }); reloadVacations(); }}>Deny</Button>
+                    </>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+          {!vacations?.length && <p className="text-sm text-dim">No time-off requests.</p>}
+        </Card>
+      ) : tab === 'manage-roles' ? (
         <div className="grid gap-4 lg:grid-cols-2">
           {catalog.map((role) => (
             <Card key={role.id} padding="lg">
@@ -348,12 +376,25 @@ export function UsersPage() {
                       {role.is_system && <Badge tone="info">System</Badge>}
                       <Badge>{role.slug}</Badge>
                     </div>
-                    <p className="text-[11px] uppercase tracking-wider text-dim">Default modules</p>
+                    <p className="text-[11px] uppercase tracking-wider text-dim">Default access</p>
                     <div className="mt-1 flex flex-wrap gap-1.5">
-                      {PORTAL_MODULES.filter((m) => role.permissions[m.key]).map((m) => (
-                        <Badge key={m.key}>{m.label}</Badge>
-                      ))}
-                      {!PORTAL_MODULES.some((m) => role.permissions[m.key]) && (
+                      {PORTAL_MODULES.filter((m) => moduleHasAccess(role.permissions[m.key])).map((m) => {
+                        const a = role.permissions[m.key];
+                        const caps = [
+                          a?.view ? 'V' : '',
+                          a?.edit ? 'E' : '',
+                          a?.add ? 'A' : '',
+                        ]
+                          .filter(Boolean)
+                          .join('');
+                        return (
+                          <Badge key={m.key}>
+                            {m.label}
+                            {caps ? ` · ${caps}` : ''}
+                          </Badge>
+                        );
+                      })}
+                      {!PORTAL_MODULES.some((m) => moduleHasAccess(role.permissions[m.key])) && (
                         <span className="text-xs text-muted">No portal modules</span>
                       )}
                     </div>
@@ -548,20 +589,12 @@ export function UsersPage() {
             </div>
           )}
 
-          <div className="rounded-xl border border-edge p-4">
-            <div className="mb-3 flex items-center gap-2">
-              <Shield size={16} className="text-blood-bright" />
-              <p className="text-sm font-semibold text-smoke">Portal Permissions</p>
-            </div>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {PORTAL_MODULES.map((m) => (
-                <label key={m.key} className="flex items-center justify-between rounded-lg border border-edge bg-ink/30 px-3 py-2 text-sm text-smoke">
-                  <span>{m.label}</span>
-                  <input type="checkbox" checked={!!form.permissions[m.key]} onChange={() => togglePerm(m.key)} />
-                </label>
-              ))}
-            </div>
-          </div>
+          <PermissionMatrix
+            value={form.permissions}
+            onChange={(permissions) => setForm({ ...form, permissions })}
+            title="Portal Permissions"
+            hint="Customize exactly what this user can see, edit, and add. Role defaults apply when you change roles above — then tweak per person."
+          />
 
           <Textarea label="Internal Notes" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
 
@@ -600,18 +633,12 @@ export function UsersPage() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-edge p-4">
-            <p className="mb-3 text-sm font-semibold text-smoke">Default Permissions</p>
-            <p className="mb-3 text-xs text-dim">Applied when this role is assigned to a user (combined with their other roles).</p>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {PORTAL_MODULES.map((m) => (
-                <label key={m.key} className="flex items-center justify-between rounded-lg border border-edge bg-ink/30 px-3 py-2 text-sm text-smoke">
-                  <span>{m.label}</span>
-                  <input type="checkbox" checked={!!roleForm.permissions[m.key]} onChange={() => toggleRolePerm(m.key)} />
-                </label>
-              ))}
-            </div>
-          </div>
+          <PermissionMatrix
+            value={roleForm.permissions}
+            onChange={(permissions) => setRoleForm({ ...roleForm, permissions })}
+            title="Default Permissions"
+            hint="Applied when this role is assigned (combined with the user’s other roles). Use View / Edit / Add for full control."
+          />
 
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setRoleOpen(false)}>Cancel</Button>

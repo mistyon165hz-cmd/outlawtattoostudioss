@@ -229,6 +229,46 @@ export const HOME_SECTION_LABELS: Record<string, string> = {
   instagram: 'Instagram CTA',
 };
 
+export const PIERCING_SECTION_ORDER = ['hero', 'piercer', 'gallery', 'jewelry', 'pricing', 'minors', 'aftercare'] as const;
+export const PIERCING_SECTION_LABELS: Record<string, string> = {
+  hero: 'Hero',
+  piercer: 'Piercer Profile',
+  gallery: 'Gallery',
+  jewelry: 'Jewelry Types',
+  pricing: 'Pricing',
+  minors: 'Minors Policy',
+  aftercare: 'Aftercare',
+};
+
+export const SPECIALS_SECTION_ORDER = ['hero', 'deals', 'events', 'cta'] as const;
+export const SPECIALS_SECTION_LABELS: Record<string, string> = {
+  hero: 'Page Hero',
+  deals: 'Active Specials',
+  events: 'Upcoming Events',
+  cta: 'Instagram CTA',
+};
+
+export const FAQ_SECTION_ORDER = ['hero', 'list', 'cta'] as const;
+export const FAQ_SECTION_LABELS: Record<string, string> = {
+  hero: 'Page Hero',
+  list: 'Questions & Answers',
+  cta: 'Bottom CTA',
+};
+
+export const ARTISTS_SECTION_ORDER = ['hero', 'grid'] as const;
+export const ARTISTS_SECTION_LABELS: Record<string, string> = {
+  hero: 'Page Hero',
+  grid: 'Artist Roster Grid',
+};
+
+export const ABOUT_SECTION_ORDER = ['hero', 'story', 'philosophy', 'cta'] as const;
+export const ABOUT_SECTION_LABELS: Record<string, string> = {
+  hero: 'Page Hero',
+  story: 'Our Story',
+  philosophy: 'Philosophy',
+  cta: 'Visit CTA',
+};
+
 export function normalizeBranding(raw: Record<string, unknown> | undefined): BrandingContent {
   const c = (raw?.colors as Record<string, string> | undefined) ?? {};
   const f = (raw?.fonts as Record<string, string> | undefined) ?? {};
@@ -342,14 +382,14 @@ export function normalizeHomepage(raw: Record<string, unknown> | undefined): Hom
 
 function mergeSectionOrder(saved: string[] | undefined, defaults: string[]): string[] {
   const known = new Set(defaults);
+  // No saved order yet — use full default page layout
+  if (!saved) return [...defaults];
   const next: string[] = [];
-  for (const id of saved || []) {
-    // Drop removed homepage sections (e.g. legacy "artists" preview)
+  for (const id of saved) {
     if (known.has(id) && !next.includes(id)) next.push(id);
   }
-  for (const id of defaults) {
-    if (!next.includes(id)) next.push(id);
-  }
+  // Empty array means "intentionally hide all reorderable sections" — keep empty.
+  // Partial lists keep only the chosen sections (allows remove/hide).
   return next;
 }
 
@@ -373,15 +413,35 @@ export const defaultAbout = {
     'Outlaw Tattoo Studios was built around a simple idea — tattoos and piercings are more than just body art. They are personal statements, memories, milestones, and expressions of identity.\n\nOur studio focuses on creating a comfortable and professional environment where clients can feel confident bringing their ideas to life. Whether it\'s your first tattoo or your tenth, every piece deserves the same level of care and attention.\n\nWe believe great work comes from passion, creativity, and respect for the craft. Our artists take pride in producing tattoos that are bold, clean, and built to last.',
   philosophy:
     'Where creativity meets precision and every piece of ink tells a story. At Outlaw Tattoo Studios, we believe tattoos should reflect who you are — not trends or limitations. Every design is approached with creativity and respect for your vision.',
+  sectionOrder: [...ABOUT_SECTION_ORDER] as string[],
 };
 
 export const defaultSpecials = {
   title: 'Specials & Events',
-  intro: 'Current specials and events at Outlaw Tattoo Studios — Friday the 13th flash, walk-in Wednesdays, and more.',
+  intro: 'Shop deals, flash events, and limited offers. Follow us on Instagram for the latest drops.',
+  dealsEyebrow: 'Current Deals',
+  dealsTitle: 'Active Specials',
+  eventsEyebrow: 'Coming Up',
+  eventsTitle: 'Upcoming Events',
+  ctaTitle: 'Never Miss a Deal',
+  ctaBody: 'Flash drops, event announcements, and giveaways are posted on Instagram first.',
+  ctaLabel: 'Follow @outlawtattootemecula',
+  ctaHref: 'https://www.instagram.com/outlawtattootemecula/',
   deals: [
     { title: 'Friday the 13th Flash', detail: 'Limited flash tattoos starting at $31. Walk-ins welcome while sheets last.', price: 'From $31' },
     { title: 'Walk-in Wednesdays', detail: 'Come by for available flash and smaller pieces when artists are free.', price: 'Varies' },
   ],
+  sectionOrder: [...SPECIALS_SECTION_ORDER] as string[],
+};
+
+export const defaultFaqPage = {
+  title: 'Frequently Asked Questions',
+  subtitle: 'Quick answers to the questions we get the most. Tap a question to open it.',
+  ctaTitle: 'Still Have Questions?',
+  ctaBody: "Give us a call or send us a message — we're happy to help.",
+  ctaLabel: 'Contact Us',
+  ctaHref: 'index.html#contact',
+  sectionOrder: [...FAQ_SECTION_ORDER] as string[],
 };
 
 export type ArtistRosterItem = {
@@ -511,16 +571,25 @@ export const defaultArtistRoster: ArtistRosterItem[] = [
 ];
 
 export const defaultArtists = {
+  pageTitle: 'Meet The Artists',
   intro: 'Seven talented artists, each with their own style. Click any card to view their portfolio and book.',
   featured: 'Brandon, Erick, Charlie, Brooklyn, Danie, Joss, Kyus',
   roster: defaultArtistRoster,
+  sectionOrder: [...ARTISTS_SECTION_ORDER] as string[],
 };
 
 export function normalizeArtistsContent(raw?: Record<string, unknown> | null): {
+  pageTitle: string;
   intro: string;
   roster: ArtistRosterItem[];
+  sectionOrder: string[];
 } {
+  const pageTitle = String(raw?.pageTitle ?? defaultArtists.pageTitle);
   const intro = String(raw?.intro ?? defaultArtists.intro);
+  const sectionOrder = mergeSectionOrder(
+    Array.isArray(raw?.sectionOrder) ? (raw!.sectionOrder as string[]) : undefined,
+    defaultArtists.sectionOrder,
+  );
   const legacyFeatured = Array.isArray(raw?.featured)
     ? (raw!.featured as string[]).map((s) => String(s).toLowerCase())
     : String(raw?.featured ?? '')
@@ -530,15 +599,18 @@ export function normalizeArtistsContent(raw?: Record<string, unknown> | null): {
 
   if (Array.isArray(raw?.roster) && (raw!.roster as unknown[]).length) {
     return {
+      pageTitle,
       intro,
+      sectionOrder,
       roster: (raw!.roster as Record<string, unknown>[]).map((r, idx) => {
-        const mapped = {
+        const mapped: ArtistRosterItem = {
           id: String(r.id || `artist-${idx}`),
           name: String(r.name || ''),
           role: String(r.role || 'Tattoo Artist'),
           phone: String(r.phone || ''),
           bio: String(r.bio || ''),
-          image: String(r.image || 'images/Brandon.png'),
+          // Keep blank images blank — do not invent a default headshot
+          image: r.image == null ? '' : String(r.image),
           photos: Array.isArray(r.photos)
             ? (r.photos as unknown[]).map((p) => String(p)).filter(Boolean)
             : [],
@@ -552,9 +624,8 @@ export function normalizeArtistsContent(raw?: Record<string, unknown> | null): {
         if (!def) return mapped;
         return {
           ...mapped,
+          // Only fill missing bio from defaults; never invent photos/images
           bio: mapped.bio.trim() ? mapped.bio : def.bio,
-          photos: mapped.photos.length ? mapped.photos : def.photos,
-          image: mapped.image || def.image,
         };
       }),
     };
@@ -568,15 +639,227 @@ export function normalizeArtistsContent(raw?: Record<string, unknown> | null): {
         ? a.showOnHome
         : legacyFeatured.some((f) => a.name.toLowerCase().includes(f) || f.includes(a.name.split(' ')[0].toLowerCase())),
   }));
-  return { intro, roster };
+  return { pageTitle, intro, roster, sectionOrder };
 }
 
-export const defaultPiercing = {
-  piercer: 'Devyn',
-  phone: '(951) 605-3523',
-  intro: 'Professional body piercing with implant-grade jewelry, sterile technique, and expert aftercare guidance.',
-  aftercare: 'Clean twice daily with sterile saline. Do not twist jewelry. Avoid pools and submersion until healed.',
+export type PiercingPriceItem = { name: string; price: string };
+export type PiercingPriceCategory = { title: string; items: PiercingPriceItem[] };
+export type PiercingJewelryItem = { title: string; detail: string };
+export type PiercingAftercareItem = { title: string; body: string };
+
+export type PiercingContent = {
+  heroTitle: string;
+  heroSubtitle: string;
+  heroCtaLabel: string;
+  heroCtaHref: string;
+  piercer: string;
+  role: string;
+  phone: string;
+  photo: string;
+  intro: string;
+  bio: string;
+  contactNote: string;
+  sterileNote: string;
+  instagramUrl: string;
+  tiktokUrl: string;
+  galleryTitle: string;
+  photos: string[];
+  jewelryEyebrow: string;
+  jewelryTitle: string;
+  jewelry: PiercingJewelryItem[];
+  pricingEyebrow: string;
+  pricingTitle: string;
+  pricingNote: string;
+  pricing: PiercingPriceCategory[];
+  minorsTitle: string;
+  minorsBody: string;
+  aftercareEyebrow: string;
+  aftercareTitle: string;
+  aftercareItems: PiercingAftercareItem[];
+  /** Legacy single-block aftercare (kept for older rows). */
+  aftercare: string;
+  sectionOrder: string[];
 };
+
+export const defaultPiercing: PiercingContent = {
+  heroTitle: 'Professional Body Piercing',
+  heroSubtitle: 'Safe • Sterile • Professional — implant-grade jewelry and expert technique.',
+  heroCtaLabel: 'View Pricing',
+  heroCtaHref: '#pricing',
+  piercer: 'Devyn',
+  role: 'Professional Body Piercer',
+  phone: '(951) 605-3523',
+  photo: 'images/Dev.png',
+  intro:
+    'After stretching his earlobes for the first time at age 12, Devyn was hooked on the art of body piercing. He found body piercing a way of self-expression and went on to have fun with dying his hair crazy colors. Devyn was so pleased with his new self-image and how he felt about himself that he wanted to help others love themselves as well.',
+  bio:
+    'In 2019, Devyn began working at his first studio. He has worked at several well-known shops before coming to Outlaw Tattoo Studios. He continues perfecting his craft while providing a clean and relaxing experience for every client.\n\nWhether you want a simple piercing, a complex project, or something exotic — come get your project done by a skilled professional.',
+  contactNote: 'To set up an appointment, text:',
+  sterileNote: 'Single-use needles • Autoclave sterilization • Implant grade jewelry',
+  instagramUrl: 'https://www.instagram.com/devdoespiercings/?hl=en',
+  tiktokUrl: 'https://www.tiktok.com/@_devdoespiercings_?_t=ZT-90TG531luub&_r=1',
+  galleryTitle: 'Recent Piercing Work',
+  photos: ['images/dev1.jpeg', 'images/dev2.jpeg', 'images/dev3.jpeg', 'images/dev4.jpeg'],
+  jewelryEyebrow: 'Jewelry',
+  jewelryTitle: 'Piercing Jewelry',
+  jewelry: [
+    { title: 'Studs', detail: 'Perfect for ears, nose, and cartilage piercings.' },
+    { title: 'Hoops', detail: 'Classic rings for ears, septum, and lip piercings.' },
+    { title: 'Barbells', detail: 'Used for tongue, eyebrow, and industrial piercings.' },
+    { title: 'Captive Rings', detail: 'Popular jewelry for septum and cartilage piercings.' },
+  ],
+  pricingEyebrow: 'Transparent Pricing',
+  pricingTitle: 'Piercing Prices',
+  pricingNote:
+    'All prices include basic titanium jewelry for the initial piercing. Upgraded jewelry and custom pieces can be ordered through the piercer. Prices subject to change without notice. "Double" = two piercings on the same side • "Paired" = one piercing on each side',
+  pricing: [
+    {
+      title: 'Ear Piercings',
+      items: [
+        { name: 'Earlobes (8+ y/o)', price: '$80' },
+        { name: 'Helix / Flat (13+ y/o)', price: '$60' },
+        { name: 'Double Helix (13+ y/o)', price: '$110' },
+        { name: 'Triple Helix (13+ y/o)', price: '$150' },
+        { name: 'Forward Helix (13+ y/o)', price: '$60' },
+        { name: 'Double Forward Helix (13+ y/o)', price: '$110' },
+        { name: 'Triple Forward Helix (16+ y/o)', price: '$150' },
+        { name: 'Vertical Helix (13+ y/o)', price: '$60' },
+        { name: 'Tragus (13+ y/o)', price: '$65' },
+        { name: 'Conch (13+ y/o)', price: '$60' },
+        { name: 'Double Conch (13+ y/o)', price: '$120' },
+        { name: 'Daith (16+ y/o)', price: '$70' },
+        { name: 'Industrial (14+ y/o)', price: '$80' },
+        { name: 'Rook (13+ y/o)', price: '$65' },
+      ],
+    },
+    {
+      title: 'Nose Piercings',
+      items: [
+        { name: 'Nostril (13+ y/o)', price: '$65' },
+        { name: 'Double Nostril (13+ y/o)', price: '$120' },
+        { name: 'Paired Nostrils (13+ y/o)', price: '$130' },
+        { name: 'High Nostril (16+ y/o)', price: '$65' },
+        { name: 'Paired High Nostrils (16+ y/o)', price: '$130' },
+        { name: 'Septum (14+ y/o)', price: '$70' },
+        { name: 'Bridge (18+ y/o)', price: '$80' },
+      ],
+    },
+    {
+      title: 'Facial Piercings',
+      items: [
+        { name: 'Eyebrow (14+ y/o)', price: '$65' },
+        { name: 'Double Eyebrow (16+ y/o)', price: '$120' },
+        { name: 'Paired Eyebrows (16+ y/o)', price: '$130' },
+      ],
+    },
+    {
+      title: 'Lip & Oral Piercings',
+      items: [
+        { name: 'Standard Lip (18+ y/o)', price: '$65' },
+        { name: 'Medusa / Philtrum (18+ y/o)', price: '$65' },
+        { name: 'Vertical Labret (16+ y/o)', price: '$70' },
+        { name: 'Vertical Philtrum (16+ y/o)', price: '$70' },
+        { name: 'Snakebites (18+ y/o)', price: '$120' },
+        { name: 'Spiderbite (18+ y/o)', price: '$120' },
+        { name: 'Traditional Tongue (18+ y/o)', price: '$80' },
+      ],
+    },
+    {
+      title: 'Body Piercings',
+      items: [
+        { name: 'Navel (16+ y/o)', price: '$70' },
+        { name: 'Inverse Navel (16+ y/o)', price: '$70' },
+        { name: 'Floating Navel (16+ y/o)', price: '$70' },
+        { name: 'Dermal (18+ y/o)', price: '$80' },
+        { name: 'Nipples (18+ y/o)', price: '$65 / $130 both' },
+      ],
+    },
+    {
+      title: 'Additional Services',
+      items: [
+        { name: 'Downsizes (at 4–6 weeks)', price: 'From $10+' },
+        { name: 'Piercing Removal', price: 'From $20+' },
+        { name: 'Saline Aftercare (8oz)', price: '$15' },
+      ],
+    },
+  ],
+  minorsTitle: 'Minors Getting Pierced',
+  minorsBody:
+    'Must have a birth certificate and valid photo ID (school ID, driver\'s license, state ID, passport, tribal ID, military dependent ID).\n\nA parent or legal guardian must be present with valid photo ID.\n\nIf a legal guardian is present, legal guardianship paperwork is required.\n\nThere are NO exceptions.',
+  aftercareEyebrow: 'Healing',
+  aftercareTitle: 'Piercing Aftercare',
+  aftercareItems: [
+    { title: 'Clean Daily', body: 'Use sterile saline solution twice a day.' },
+    { title: 'Do Not Twist', body: 'Touching jewelry can cause irritation.' },
+    { title: 'Avoid Pools', body: 'Avoid pools, lakes, and hot tubs during healing.' },
+    { title: 'Healing Time', body: 'Most piercings heal in 6–12 weeks.' },
+  ],
+  aftercare: 'Clean twice daily with sterile saline. Do not twist jewelry. Avoid pools and submersion until healed.',
+  sectionOrder: [...PIERCING_SECTION_ORDER] as string[],
+};
+
+export function normalizePiercing(raw?: Record<string, unknown> | null): PiercingContent {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const jewelry = Array.isArray(src.jewelry)
+    ? (src.jewelry as PiercingJewelryItem[]).map((j) => ({
+        title: String(j?.title ?? ''),
+        detail: String(j?.detail ?? ''),
+      }))
+    : defaultPiercing.jewelry;
+  const pricing = Array.isArray(src.pricing)
+    ? (src.pricing as PiercingPriceCategory[]).map((cat) => ({
+        title: String(cat?.title ?? ''),
+        items: Array.isArray(cat?.items)
+          ? cat.items.map((it) => ({ name: String(it?.name ?? ''), price: String(it?.price ?? '') }))
+          : [],
+      }))
+    : defaultPiercing.pricing;
+  const aftercareItems = Array.isArray(src.aftercareItems)
+    ? (src.aftercareItems as PiercingAftercareItem[]).map((a) => ({
+        title: String(a?.title ?? ''),
+        body: String(a?.body ?? ''),
+      }))
+    : defaultPiercing.aftercareItems;
+  const photos = Array.isArray(src.photos)
+    ? (src.photos as unknown[]).map((p) => String(p ?? '')).filter(Boolean)
+    : defaultPiercing.photos;
+  return {
+    ...defaultPiercing,
+    heroTitle: String(src.heroTitle ?? defaultPiercing.heroTitle),
+    heroSubtitle: String(src.heroSubtitle ?? defaultPiercing.heroSubtitle),
+    heroCtaLabel: String(src.heroCtaLabel ?? defaultPiercing.heroCtaLabel),
+    heroCtaHref: String(src.heroCtaHref ?? defaultPiercing.heroCtaHref),
+    piercer: String(src.piercer ?? defaultPiercing.piercer),
+    role: String(src.role ?? defaultPiercing.role),
+    phone: String(src.phone ?? defaultPiercing.phone),
+    photo: String(src.photo ?? defaultPiercing.photo),
+    intro: String(src.intro ?? defaultPiercing.intro),
+    bio: String(src.bio ?? defaultPiercing.bio),
+    contactNote: String(src.contactNote ?? defaultPiercing.contactNote),
+    sterileNote: String(src.sterileNote ?? defaultPiercing.sterileNote),
+    instagramUrl: String(src.instagramUrl ?? defaultPiercing.instagramUrl),
+    tiktokUrl: String(src.tiktokUrl ?? defaultPiercing.tiktokUrl),
+    galleryTitle: String(src.galleryTitle ?? defaultPiercing.galleryTitle),
+    photos: photos.length ? photos : defaultPiercing.photos,
+    jewelryEyebrow: String(src.jewelryEyebrow ?? defaultPiercing.jewelryEyebrow),
+    jewelryTitle: String(src.jewelryTitle ?? defaultPiercing.jewelryTitle),
+    jewelry: jewelry.length ? jewelry : defaultPiercing.jewelry,
+    pricingEyebrow: String(src.pricingEyebrow ?? defaultPiercing.pricingEyebrow),
+    pricingTitle: String(src.pricingTitle ?? defaultPiercing.pricingTitle),
+    pricingNote: String(src.pricingNote ?? defaultPiercing.pricingNote),
+    pricing: pricing.length ? pricing : defaultPiercing.pricing,
+    minorsTitle: String(src.minorsTitle ?? defaultPiercing.minorsTitle),
+    minorsBody: String(src.minorsBody ?? defaultPiercing.minorsBody),
+    aftercareEyebrow: String(src.aftercareEyebrow ?? defaultPiercing.aftercareEyebrow),
+    aftercareTitle: String(src.aftercareTitle ?? defaultPiercing.aftercareTitle),
+    aftercareItems: aftercareItems.length ? aftercareItems : defaultPiercing.aftercareItems,
+    aftercare: String(src.aftercare ?? defaultPiercing.aftercare),
+    sectionOrder: mergeSectionOrder(
+      Array.isArray(src.sectionOrder) ? (src.sectionOrder as string[]) : undefined,
+      defaultPiercing.sectionOrder,
+    ),
+  };
+}
 
 export const defaultServices = {
   tattoo_hourly: 150,
@@ -644,7 +927,9 @@ export function defaultContentForSection(section: string): Record<string, unknow
     case 'artists': {
       const artists = normalizeArtistsContent(null);
       return {
+        pageTitle: artists.pageTitle,
         intro: artists.intro,
+        sectionOrder: artists.sectionOrder,
         featured: defaultArtists.featured.split(',').map((s) => s.trim()),
         roster: artists.roster,
       };
@@ -659,7 +944,7 @@ export function defaultContentForSection(section: string): Record<string, unknow
         services: defaultServices.list,
       };
     case 'faq':
-      return { items: defaultFaq };
+      return { ...defaultFaqPage, items: defaultFaq };
     case 'events':
       return { posts: defaultEvents };
     case 'gallery':
@@ -703,7 +988,8 @@ export function mergeSiteContentRows(
       : defaults;
     if (section === 'branding') content = normalizeBranding(content);
     if (section === 'homepage') content = normalizeHomepage(content);
-    if (section === 'artists') content = normalizeArtistsContent(content);
+    if (section === 'artists') content = normalizeArtistsContent(content) as unknown as Record<string, unknown>;
+    if (section === 'piercing') content = normalizePiercing(content) as unknown as Record<string, unknown>;
     return { ...existing, content };
   });
 }
